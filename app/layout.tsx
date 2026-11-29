@@ -53,7 +53,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
   // Mismo color que --p-bg: la barra de estado continúa el encabezado. NODO solo tiene tema claro.
-  themeColor: "#dedad3",
+  themeColor: "#0d0e11",
   colorScheme: "light",
 };
 

@@ -86,7 +86,7 @@ export default function MacPicker({ id, detail, cta, initialId, onSelectMac }: M
         <label htmlFor={id} className={`${styles.label} body-1`}>
           ¿Funciona con mi Mac?
         </label>
-        <Combobox.InputGroup className={styles.inputGroup}>
+        <Combobox.InputGroup className={styles.inputGroup} data-band="paper">
           <Combobox.Input id={id} className={styles.input} placeholder="Escribe tu modelo o chip, por ejemplo «Air M2»" />
           <Combobox.Clear className={store.iconButton} aria-label="Borrar el Mac elegido">
             <CrossIcon />

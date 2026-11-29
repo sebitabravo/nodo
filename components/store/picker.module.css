@@ -1,10 +1,38 @@
 /* Selector «¿funciona con mi Mac?» sobre el Combobox de base-ui. */
 .picker {
-  max-width: 520px;
+  max-width: 540px;
   margin-top: var(--s-5);
-  padding: var(--s-4);
+  padding: var(--s-5);
   border: 1px solid var(--n-line);
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
+  background: var(--n-paper);
+}
+
+[data-band="dark"] .picker {
+  max-width: none;
+  margin-top: 0;
+  border-color: rgba(245, 245, 243, 0.14);
+  background: var(--p-inv-surface);
+  color: var(--p-inv-ink);
+}
+
+[data-band="dark"] .inputGroup {
+  border-color: rgba(245, 245, 243, 0.24);
+  background: var(--n-paper);
+  color: var(--p-ink);
+}
+
+[data-band="dark"] .inputGroup button {
+  color: var(--p-ink);
+}
+
+[data-band="dark"] .fields dd,
+[data-band="dark"] .verdict {
+  color: var(--p-inv-ink);
+}
+
+[data-band="dark"] .skeleton {
+  background: rgba(245, 245, 243, 0.06);
 }
 
 .label {

@@ -56,14 +56,16 @@
 .galleryMain {
   overflow: hidden;
   aspect-ratio: 1 / 1;
-  border-radius: var(--r-lg);
-  background: var(--n-paper);
+  padding: var(--s-5);
+  border-radius: var(--r-sm);
+  background: var(--n-studio);
 }
 
 .galleryMain img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
 @media (max-width: 959px) {
@@ -84,12 +86,12 @@
   flex: none;
   width: 64px;
   height: 64px;
-  padding: 0;
+  padding: 6px;
   overflow: hidden;
   border: 0;
-  border-radius: var(--r-sm);
-  background: var(--n-paper);
-  box-shadow: inset 0 0 0 1px var(--n-field-line);
+  border-radius: var(--r-btn);
+  background: var(--n-studio);
+  box-shadow: inset 0 0 0 1px var(--n-line);
   cursor: pointer;
   transition: transform var(--dur-press) var(--ease-out);
 }
@@ -97,7 +99,8 @@
 .thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
 .thumb[aria-pressed="true"] {
@@ -441,7 +444,7 @@
   height: clamp(280px, 42vw, 370px);
   border: 1px solid var(--n-line);
   border-radius: var(--r-sm);
-  background: #eae6df;
+  background: var(--n-studio);
   overflow: hidden;
   cursor: grab;
   touch-action: none;
@@ -468,7 +471,7 @@
   margin: 0;
   padding: 4px 8px;
   border-radius: var(--r-tag);
-  background: rgba(244, 242, 238, 0.88);
+  background: rgba(255, 255, 255, 0.9);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   color: var(--p-muted);
@@ -481,9 +484,9 @@
   bottom: var(--s-2);
   min-height: 34px;
   padding: 0 var(--s-3);
-  border: 1px solid var(--n-field-line);
-  border-radius: var(--r-sm);
-  background: rgba(244, 242, 238, 0.92);
+  border: 1px solid var(--n-line);
+  border-radius: var(--r-btn);
+  background: rgba(255, 255, 255, 0.94);
   color: var(--p-ink);
   font-family: var(--font-text);
   font-size: 0.78rem;

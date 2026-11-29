@@ -31,15 +31,19 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--tap-min);
-  padding: 0 var(--s-3);
-  border: 1px solid var(--n-field-line);
-  border-radius: var(--r-pill);
+  padding: 0 var(--s-4);
+  border: 1px solid var(--n-line);
+  border-radius: var(--r-btn);
   background: var(--n-paper);
   color: var(--p-ink);
   font-family: var(--font-text);
   font-size: var(--fs-small);
   font-weight: 500;
   cursor: pointer;
+  transition:
+    border-color var(--dur-ui) var(--ease-out),
+    background-color var(--dur-ui) var(--ease-out),
+    color var(--dur-ui) var(--ease-out);
 }
 
 .categoryChip[data-active] {
@@ -161,8 +165,8 @@
   min-width: 0;
   padding: var(--s-4);
   border: 1px solid var(--n-line);
-  border-radius: var(--r-md);
-  background: var(--p-bg);
+  border-radius: var(--r-sm);
+  background: var(--n-paper);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -171,19 +175,19 @@
   }
 
   .productCard:hover {
-    border-color: var(--n-field-line);
+    border-color: var(--p-ink);
   }
 }
 
-/* Marco de producto: radio interno = --r-md (12) - padding/gap consistente → --r-sm (8). */
+/* Marco de producto en tono aluminio estudio neutro */
 .mediaFrame {
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 3.4;
   overflow: hidden;
-  border-radius: var(--r-sm);
-  background: var(--n-paper);
-  padding: var(--s-3);
+  border-radius: var(--r-btn);
+  background: var(--n-studio);
+  padding: var(--s-4);
 }
 
 .heroPhoto {

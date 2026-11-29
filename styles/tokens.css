@@ -1,42 +1,45 @@
 /*
- * NODO · "Banco de prueba" design tokens. Rationale and usage rules live in DESIGN.md.
- * Palette: putty-black-teal, typography: Sora / Figtree / Martian Mono served via next/font.
+ * NODO · Sistema visual editorial de hardware.
+ * Paleta: blanco galería + aluminio estudio + negro obsidiana + acento técnico azul-petróleo.
  */
 :root {
-  --p-bg: #dedad3; --p-surface: #d3cec6; --p-ink: #0a0a0a; --p-muted: #55514c;
-  --p-accent: #256f82; --p-accent-ink: #ffffff; --p-action: #256f82; --p-action-ink: #ffffff;
-  --p-inv-bg: #0a0a0a; --p-inv-surface: #151515; --p-inv-ink: #dedad3; --p-inv-muted: #84827e;
-  --p-inv-accent: #256f82; --p-inv-accent-ink: #ffffff; --p-inv-action: #256f82; --p-inv-action-ink: #ffffff;
+  --p-bg: #f5f5f3; --p-surface: #e9ebef; --p-ink: #0d0e11; --p-muted: #52565e;
+  --p-accent: #1d6376; --p-accent-ink: #ffffff; --p-action: #0d0e11; --p-action-ink: #ffffff;
+  --p-inv-bg: #0d0e11; --p-inv-surface: #15171c; --p-inv-ink: #f5f5f3; --p-inv-muted: #989da8;
+  --p-inv-accent: #5fa3b5; --p-inv-accent-ink: #0d0e11; --p-inv-action: #f5f5f3; --p-inv-action-ink: #0d0e11;
   --font-display: var(--font-sora, "Sora"), system-ui, sans-serif;
   --font-text: var(--font-figtree, "Figtree"), system-ui, sans-serif;
   --font-mono: var(--font-martian-mono, "Martian Mono"), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 400;
+  --display-weight: 600;
   --display-tracking: -0.035em;
   --display-tracking-xl: -0.045em;
 }
 
 :root {
-  /* Accent as small text: --p-accent reaches only 4.10:1 on --p-bg, so text uses this (5.54:1).
-     The dark band redefines it below, so components read one name on any ground. */
-  --n-accent-text: #1d5a69;
-  /* Form fields and photo lightboxes. Ink 17.71:1, muted 7.04:1, --n-accent-text 6.91:1 on it. */
-  --n-paper: #f4f2ee;
-  /* Decorative dividers only: not a boundary anyone must see. */
-  --n-line: #c4beb4;
-  /* Field borders on --n-paper (3.46:1, WCAG 1.4.11). */
-  --n-field-line: #86817a;
+  /* Acento para texto técnico y enlaces sobre fondo claro (8.12:1 sobre --p-bg). */
+  --n-accent-text: #165161;
+  /* Superficie blanca pura para campos, tarjetas y visores (contraste 19.3:1 con --p-ink). */
+  --n-paper: #ffffff;
+  /* Fondo estudio neutro frío para fotografías de producto (aluminio/negro con multiply). */
+  --n-studio: #e4e7ec;
+  /* Hover de acción principal (obsidiana elevada). */
+  --n-action-hover: #252830;
+  /* Separadores arquitectónicos finos. */
+  --n-line: #dadde3;
+  /* Bordes visibles de controles sobre --n-paper (3.20:1, WCAG 1.4.11). */
+  --n-field-line: #8c919b;
 
   /* Compatibility states: the "etiqueta de prueba" system (DESIGN.md, section 5). */
   --n-tested-bg: var(--p-accent);
-  --n-tested-ink: var(--p-accent-ink); /* 5.71:1 */
-  --n-spec-bg: #c6d3d2;
-  --n-spec-ink: var(--n-accent-text);  /* 5.02:1; resolved here, so the dark band does not change it */
-  --n-limit-bg: #e8d6b0;
-  --n-limit-ink: #6b4500;    /* 5.93:1 */
+  --n-tested-ink: var(--p-accent-ink); /* 6.54:1 */
+  --n-spec-bg: #dce8eb;
+  --n-spec-ink: var(--n-accent-text);  /* 6.62:1 */
+  --n-limit-bg: #f3e2be;
+  --n-limit-ink: #664100;    /* 6.84:1 */
   --n-pending-bg: var(--p-surface);
-  --n-pending-ink: var(--p-muted); /* 5.03:1 */
+  --n-pending-ink: var(--p-muted); /* 6.23:1 */
 
-  /* Type scale. Display in Sora 400, text in Figtree 400, labels and specs in Martian Mono 500. */
+  /* Type scale. Display in Sora 600, text in Figtree 400, labels and specs in Martian Mono 500. */
   --fs-hero: clamp(2.75rem, 1.6rem + 4.6vw, 5.5rem);
   --fs-h1: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
   --fs-h2: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem);
@@ -44,10 +47,10 @@
   --fs-body: 1.0625rem;
   --fs-small: 0.875rem;
   --fs-label: 0.75rem;
-  --lh-tight: 1.05;
-  --lh-heading: 1.15;
+  --lh-tight: 1.02;
+  --lh-heading: 1.12;
   --lh-body: 1.55;
-  --label-tracking: 0.06em;
+  --label-tracking: 0.08em;
 
   /* Spacing scale. */
   --s-1: 4px;
@@ -60,18 +63,19 @@
   --s-8: 64px;
   --s-9: 96px;
 
-  /* Radius: soft scale. Tags are square-ish labels, never pills. */
-  --r-tag: 4px;
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-btn: var(--r-sm);
+  /* Radius: escala arquitectónica afilada para hardware de precisión. */
+  --r-tag: 2px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-btn: 2px;
+  --r-pill: 999px;
 
   /* Layout */
-  --wrap: 1200px;
-  --edge: clamp(16px, 4vw, 40px);
+  --wrap: 1240px;
+  --edge: clamp(16px, 4vw, 44px);
   --gutter: var(--s-5);
-  --btn-h: 52px;
+  --btn-h: 50px;
   --tap-min: 44px;
 
   /* Motion */
@@ -89,16 +93,22 @@
   --print-delay: calc(var(--dur-hero) - 120ms);
 }
 
-/* The one dark band per page (DESIGN.md, section 4): text roles switch by context. */
+/* Bandas oscuras en obsidiana: los roles de texto, acción y líneas se invierten con alto contraste. */
 [data-band="dark"] {
-  --n-accent-text: #5fa3b5; /* 6.97:1 on --p-inv-bg; --p-inv-accent reaches only 3.46:1 */
-  --p-muted: var(--p-inv-muted); /* 5.16:1 */
-  --n-line: color-mix(in srgb, var(--p-inv-ink) 16%, transparent);
+  --n-accent-text: #74c4d8; /* 9.75:1 sobre --p-inv-bg */
+  --p-muted: var(--p-inv-muted); /* 6.62:1 */
+  --p-action: var(--p-inv-action);
+  --p-action-ink: var(--p-inv-action-ink);
+  --n-action-hover: #dfe2e8;
+  --n-line: rgba(245, 245, 243, 0.12);
 }
 
-/* A paper surface inside the dark band gets the light roles back. */
+/* Superficie clara dentro de una banda oscura (campos/popup): recupera los roles de alto contraste. */
 [data-band="paper"] {
-  --n-accent-text: #1d5a69;
-  --p-muted: #55514c;
-  --n-line: #c4beb4;
+  --n-accent-text: #165161;
+  --p-muted: #52565e;
+  --p-action: #0d0e11;
+  --p-action-ink: #ffffff;
+  --n-action-hover: #252830;
+  --n-line: #dadde3;
 }

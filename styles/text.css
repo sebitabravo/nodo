@@ -2,18 +2,18 @@
  * Named text styles on a consistent type scale with NODO's faces:
  * headings in Sora, everything else in Figtree.
  */
-.heading-1 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 2.25rem; line-height: 2.5rem; letter-spacing: -0.03em; }
-.heading-2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.875rem; line-height: 2.25rem; letter-spacing: -0.03em; }
-.heading-3 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.875rem; line-height: 2.25rem; letter-spacing: -0.025em; }
-.heading-4 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.02em; }
-.heading-5 { font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.02em; }
-.heading-6 { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.75rem; letter-spacing: -0.01em; }
+.heading-1 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 2.35rem; line-height: 1.02; letter-spacing: -0.04em; }
+.heading-2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.95rem; line-height: 1.04; letter-spacing: -0.038em; }
+.heading-3 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.75rem; line-height: 1.1; letter-spacing: -0.03em; }
+.heading-4 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.45rem; line-height: 1.18; letter-spacing: -0.025em; }
+.heading-5 { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1.25; letter-spacing: -0.02em; }
+.heading-6 { font-family: var(--font-display); font-weight: 600; font-size: 1.125rem; line-height: 1.35; letter-spacing: -0.015em; }
 
 @media (min-width: 768px) {
-  .heading-1 { font-size: 3.75rem; line-height: 1; }
-  .heading-2 { font-size: 3rem; line-height: 1; }
-  .heading-3 { font-size: 2.25rem; line-height: 2.5rem; }
-  .heading-4 { font-size: 1.875rem; line-height: 2.25rem; }
+  .heading-1 { font-size: clamp(3rem, 2rem + 2.6vw, 4.25rem); line-height: 0.96; }
+  .heading-2 { font-size: clamp(2.25rem, 1.5rem + 2vw, 3.25rem); line-height: 0.98; }
+  .heading-3 { font-size: 2.25rem; line-height: 1.06; }
+  .heading-4 { font-size: 1.875rem; line-height: 1.12; }
 }
 
 .title-1 { font-family: var(--font-text); font-weight: 500; font-size: 1.25rem; line-height: 1.75rem; }

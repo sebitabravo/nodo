@@ -1,8 +1,8 @@
 /* Escenario full-bleed del recorrido principal de NODO. */
 .world {
   position: relative;
-  background: #0b0c0c;
-  color: var(--n-paper);
+  background: var(--p-inv-bg);
+  color: var(--p-inv-ink);
 }
 
 .stage {
@@ -11,7 +11,7 @@
   height: 100lvh;
   height: 100svh;
   overflow: hidden;
-  background: #0b0c0c;
+  background: var(--p-inv-bg);
   contain: layout style paint;
 }
 
@@ -360,38 +360,38 @@
 }
 
 .heroHeadline {
-  max-width: 10ch;
-  color: var(--n-paper);
+  max-width: 11ch;
+  color: var(--p-inv-ink);
   font-family: var(--font-display);
-  font-size: clamp(2.75rem, 5.5vw, 5rem);
-  font-weight: 400;
-  line-height: 0.98;
-  letter-spacing: -0.055em;
+  font-size: clamp(2.75rem, 5.4vw, 5.15rem);
+  font-weight: 600;
+  line-height: 0.96;
+  letter-spacing: -0.05em;
   text-wrap: balance;
 }
 
 .heroWordmark {
-  color: var(--n-paper);
+  color: var(--p-inv-ink);
   font-family: var(--font-display);
-  font-size: clamp(4rem, 12vw, 10rem);
-  font-weight: 500;
-  line-height: 0.78;
-  letter-spacing: -0.095em;
+  font-size: clamp(4rem, 12vw, 9.75rem);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.08em;
 }
 
 .stopHeadline {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 4vw, 3.1rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--n-paper);
+  font-size: clamp(1.85rem, 4vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--p-inv-ink);
   max-width: 16ch;
 }
 
 .stopCopy {
   max-width: 44ch;
-  color: rgba(244, 242, 238, 0.82);
+  color: rgba(245, 245, 243, 0.82);
 }
 
 .stopActions {
@@ -409,8 +409,8 @@
   min-height: var(--btn-h);
   padding: 0 var(--s-5);
   border-radius: var(--r-btn);
-  background: var(--p-accent);
-  color: var(--n-paper);
+  background: var(--p-inv-ink);
+  color: var(--p-inv-bg);
   font-weight: 600;
   text-decoration: none;
   transition:
@@ -420,7 +420,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .primaryCta:hover {
-    background: #2f859b;
+    background: #dfe2e8;
   }
 }
 
@@ -434,37 +434,22 @@
   justify-content: center;
   min-height: var(--btn-h);
   padding: 0 var(--s-4);
-  border: 1px solid rgba(244, 242, 238, 0.28);
+  border: 1px solid rgba(245, 245, 243, 0.34);
   border-radius: var(--r-btn);
-  background: rgba(10, 10, 10, 0.68);
-  color: var(--n-paper);
+  background: rgba(13, 14, 17, 0.64);
+  color: var(--p-inv-ink);
   font-weight: 500;
   text-decoration: none;
+  transition:
+    border-color var(--dur-ui) var(--ease-out),
+    background-color var(--dur-ui) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .ghostCta:hover {
-    border-color: rgba(244, 242, 238, 0.6);
-    background: rgba(10, 10, 10, 0.55);
+    border-color: rgba(245, 245, 243, 0.72);
+    background: rgba(13, 14, 17, 0.82);
   }
-}
-
-.pillRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0;
-  list-style: none;
-}
-
-.pill {
-  padding: 5px 12px;
-  border: 1px solid rgba(244, 242, 238, 0.22);
-  border-radius: var(--r-pill);
-  background: rgba(10, 10, 10, 0.72);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: rgba(244, 242, 238, 0.88);
 }
 
 .specTiles {
@@ -488,28 +473,28 @@
   flex-direction: column;
   gap: 2px;
   padding: var(--s-3);
-  border: 1px solid rgba(244, 242, 238, 0.18);
-  border-radius: var(--r-md);
-  background: rgba(10, 10, 10, 0.74);
+  border: 1px solid rgba(245, 245, 243, 0.16);
+  border-radius: var(--r-sm);
+  background: rgba(13, 14, 17, 0.76);
 }
 
 .specVal {
   font-family: var(--font-display);
   font-size: 1.35rem;
-  font-weight: 500;
-  color: var(--n-paper);
+  font-weight: 600;
+  color: var(--p-inv-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .specDesc {
   font-size: 0.75rem;
-  color: rgba(244, 242, 238, 0.72);
+  color: rgba(245, 245, 243, 0.72);
 }
 
 /* Frase editorial palabra por palabra (debajo del Scroll-World) */
 .taglineBand {
-  padding-block: clamp(4.5rem, 11vw, 8.5rem);
-  background: var(--n-paper);
+  padding-block: clamp(4.5rem, 10vw, 7.5rem);
+  background: var(--p-bg);
   border-bottom: 1px solid var(--n-line);
   content-visibility: auto;
   contain-intrinsic-size: auto 320px;
@@ -519,14 +504,14 @@
   max-width: 24ch;
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 4.2vw, 3.25rem);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.85rem, 4vw, 3.35rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
 }
 
 .word {
-  color: rgba(10, 10, 10, 0.24);
+  color: rgba(13, 14, 17, 0.2);
   transition: color 360ms var(--ease-out);
 }
 

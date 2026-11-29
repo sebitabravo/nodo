@@ -281,24 +281,26 @@
 
 /* Cierre */
 .close {
-  padding-block: var(--s-9);
+  padding-block: clamp(4.5rem, 9vw, 7rem);
+  background: var(--p-inv-bg);
+  color: var(--p-inv-ink);
   border-top: 1px solid var(--n-line);
 }
 
 .closeWord {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(3.75rem, 2rem + 8vw, 6rem);
-  font-weight: var(--display-weight);
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: clamp(3.75rem, 2rem + 8vw, 6.5rem);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.05em;
 }
 
 .closeActions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--s-3) var(--s-6);
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
   margin-top: var(--s-6);
 }
 
@@ -380,83 +382,224 @@
   object-position: 62% center;
 }
 
-/* La colección mantiene el foco en las fotos y deja precios y acciones a la vista. */
+/* Etiqueta técnica editorial sobre títulos de sección */
+.sectionEyebrow {
+  margin: 0 0 var(--s-3);
+  color: var(--n-accent-text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* La colección: galería limpia en aluminio estudio sin bordes ni ruido. */
+.showcaseSection {
+  border-top: 0;
+}
+
 .showcaseHead {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
-  gap: var(--s-3) var(--s-6);
+  gap: var(--s-4) var(--s-6);
 }
 
 .showcaseHead > div {
-  max-width: 62ch;
+  max-width: 60ch;
 }
 
 .showcaseGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-5);
+  gap: var(--s-6) var(--s-5);
   margin: var(--s-7) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.homeProductCard {
+.galleryCard {
+  display: flex;
+  flex-direction: column;
   gap: var(--s-3);
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  min-width: 0;
 }
 
-.homeProductCard > a {
-  aspect-ratio: 4 / 3;
-  padding: var(--s-4);
+.galleryTile {
+  position: relative;
+  aspect-ratio: 4 / 4.15;
+  overflow: hidden;
   border-radius: var(--r-sm);
-  background: var(--n-paper);
+  background: var(--n-studio);
 }
 
-.homeProductPhoto {
-  transition: transform var(--dur-ui) var(--ease-out);
+.galleryLink {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: clamp(20px, 3vw, 36px);
+}
+
+.galleryPhoto {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transition: transform 320ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .homeProductCard:hover .homeProductPhoto {
-    transform: scale(1.035);
+  .galleryCard:hover .galleryPhoto {
+    transform: scale(1.045);
   }
 }
 
-.homeProductCard .homeProductPhoto {
-  mix-blend-mode: multiply;
+.galleryQuickAdd {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-btn);
+  background: var(--n-paper);
+  color: var(--p-ink);
+  font-family: var(--font-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 14px rgba(13, 14, 17, 0.1);
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-ui) var(--ease-out),
+    color var(--dur-ui) var(--ease-out);
 }
 
-.homeProductCard :global(h3) {
-  font-size: 1.125rem;
-  line-height: 1.35;
+@media (hover: hover) and (pointer: fine) {
+  .galleryQuickAdd:hover {
+    background: var(--p-ink);
+    color: var(--n-paper);
+  }
 }
 
-.homeProductCard > div:last-child {
-  padding-top: var(--s-2);
+.galleryQuickAdd:active {
+  transform: scale(0.96);
 }
 
-/* El selector se presenta como una herramienta dentro de la tienda, no como otro hero. */
+.galleryInfo {
+  display: grid;
+  gap: 4px;
+}
+
+.galleryRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.galleryTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.galleryTitle a {
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .galleryTitle a:hover {
+    text-decoration: underline;
+  }
+}
+
+.galleryPrice {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gallerySubRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.gallerySubRow p {
+  margin: 0;
+}
+
+.galleryMore {
+  color: var(--n-accent-text);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .galleryMore:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Banda interactiva oscura: «Compatibilidad por modelo» sobre obsidiana con grilla técnica sutil. */
 .compatibility {
-  background: var(--p-surface);
+  border-top: 1px solid rgba(245, 245, 243, 0.08);
+  background-color: var(--p-inv-bg);
+  background-image:
+    linear-gradient(rgba(245, 245, 243, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 245, 243, 0.035) 1px, transparent 1px);
+  background-size: 36px 36px;
+  color: var(--p-inv-ink);
 }
 
 .compatibilityGrid {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: start;
+  align-items: center;
   gap: var(--s-7);
 }
 
-.compatibilityGrid > div:first-child {
-  max-width: 42ch;
+.compatibilityCopy {
+  max-width: 44ch;
 }
 
-.compatibilityGrid > div:first-child > a {
+.compatSpecs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compatSpecs li {
+  padding: 5px 10px;
+  border: 1px solid rgba(245, 245, 243, 0.16);
+  border-radius: var(--r-btn);
+  background: rgba(245, 245, 243, 0.04);
+  color: var(--p-inv-ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.compatCtaWrap {
   margin-top: var(--s-5);
 }
 
@@ -536,7 +679,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .homeProductPhoto {
+  .galleryPhoto {
     transition: none;
   }
 }

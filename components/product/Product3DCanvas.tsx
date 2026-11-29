@@ -813,7 +813,7 @@ export default function Product3DCanvas({
     const startPose = POSES_BY_PRODUCT[productId].iso!;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xeae6df);
+    scene.background = new THREE.Color(0xe4e7ec);
 
     const width = container.clientWidth || 560;
     const height = container.clientHeight || 340;

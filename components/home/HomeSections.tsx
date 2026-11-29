@@ -112,14 +112,15 @@ export function Legal() {
 
 export function Close() {
   return (
-    <section className={styles.close} aria-labelledby="close-title">
+    <section className={styles.close} data-band="dark" aria-labelledby="close-title">
       <div className={store.wrap}>
+        <p className={styles.sectionEyebrow}>Listo para tu escritorio</p>
         <h2 id="close-title" className={styles.closeWord}>
           Encaja.
         </h2>
         <div className={styles.closeActions}>
           <AddToCart />
-          <Link className={store.inlineLink} href="#compatibilidad">
+          <Link className={`${store.button} button-md`} data-tone="secondary" href="#compatibilidad">
             Revisar mi Mac primero
           </Link>
         </div>

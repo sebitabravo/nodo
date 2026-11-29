@@ -3,7 +3,7 @@ import { Figtree, Martian_Mono, Sora } from "next/font/google";
 // next/font descarga solo los pesos reales definidos en styles/text.css (DESIGN.md, sección 6).
 const sora = Sora({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["500", "600", "700"],
   variable: "--font-sora",
   display: "swap",
 });
