@@ -35,13 +35,17 @@ export function Guides() {
 }
 
 export function HomeFaq() {
+  const homeQuestions = HOME_FAQ.filter((item) =>
+    ["¿Funciona con mi Mac?", "¿Cuántos monitores puedo conectar?", "¿Cuánto cuesta el despacho?", "¿Qué pasa si no me sirve?"].includes(item.q),
+  );
+
   return (
     <section id="preguntas" className={store.section} aria-labelledby="preguntas-title">
       <div className={store.wrap}>
         <h2 id="preguntas-title" className="heading-2">
-          Preguntas antes de comprar
+          Antes de comprar
         </h2>
-        <Faq items={HOME_FAQ} />
+        <Faq items={homeQuestions} />
       </div>
     </section>
   );

@@ -6,7 +6,7 @@ import { useCart } from "../store/CartProvider";
 import FavoriteButton from "../store/FavoriteButton";
 import demo from "../store/demo.module.css";
 import store from "../store/store.module.css";
-import styles from "./scrollworld.module.css";
+import styles from "./home.module.css";
 
 export default function CatalogShowcase() {
   const { add, setOpen } = useCart();
@@ -17,10 +17,10 @@ export default function CatalogShowcase() {
         <div className={styles.showcaseHead}>
           <div>
             <h2 id="home-catalog-title" className="heading-2">
-              Catálogo curado
+              Accesorios para el escritorio
             </h2>
             <p className={`${store.sectionLead} ${store.muted} body-3`}>
-              El hub principal y dos complementos pensados para armar un escritorio limpio con tu Mac.
+              El hub USB-C UH6120C y dos complementos para tu escritorio Mac.
             </p>
           </div>
           <Link href="/productos" className={store.inlineLink}>
@@ -32,10 +32,10 @@ export default function CatalogShowcase() {
           {STORE_PRODUCTS.map((product) => {
             const cover = product.images[0];
             return (
-              <li key={product.id} className={demo.productCard}>
+          <li key={product.id} className={`${demo.productCard} ${styles.homeProductCard}`}>
                 <Link href={product.path} className={demo.mediaFrame} aria-label={product.title}>
                   <img
-                    className={demo.heroPhoto}
+                className={`${demo.heroPhoto} ${styles.homeProductPhoto}`}
                     src={cover.src}
                     alt={cover.alt}
                     width={400}

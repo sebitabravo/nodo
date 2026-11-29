@@ -1,9 +1,7 @@
-import store from "@/components/store/store.module.css";
-import ScrollWorld from "@/components/home/ScrollWorld";
-import WordRevealTagline from "@/components/home/WordRevealTagline";
-import HeroBanco from "@/components/home/HeroBanco";
+import StorefrontHero from "@/components/home/StorefrontHero";
 import CatalogShowcase from "@/components/home/CatalogShowcase";
-import { Close, Guides, HomeFaq } from "@/components/home/HomeSections";
+import HomeCompatibility from "@/components/home/HomeCompatibility";
+import { HomeFaq } from "@/components/home/HomeSections";
 
 const HOME_JSON_LD = {
   "@context": "https://schema.org",
@@ -26,15 +24,10 @@ export default function HomePage() {
   return (
     <main id="contenido">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_JSON_LD) }} />
-      <ScrollWorld />
-      <WordRevealTagline />
-      <div className={store.wrap}>
-        <HeroBanco />
-      </div>
+      <StorefrontHero />
       <CatalogShowcase />
-      <Guides />
+      <HomeCompatibility />
       <HomeFaq />
-      <Close />
     </main>
   );
 }

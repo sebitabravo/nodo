@@ -301,3 +301,242 @@
   gap: var(--s-3) var(--s-6);
   margin-top: var(--s-6);
 }
+
+/* Portada de tienda: categoría y compra junto a una imagen de uso real del catálogo. */
+.storefrontHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: calc(100svh - 64px);
+  overflow: hidden;
+  background: var(--p-inv-bg);
+  color: var(--p-inv-ink);
+}
+
+.storefrontCopy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  max-width: 720px;
+  flex-direction: column;
+  justify-content: center;
+  justify-self: end;
+  padding: var(--s-8) clamp(32px, 5vw, 72px) var(--s-8) max(var(--edge), calc((100vw - var(--wrap)) / 2));
+}
+
+.storefrontEyebrow {
+  margin: 0 0 var(--s-4);
+  color: var(--p-inv-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+.storefrontTitle {
+  max-width: 8ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 6.4vw, 6.5rem);
+  font-weight: var(--display-weight);
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.storefrontLead {
+  max-width: 42ch;
+  margin: var(--s-5) 0 0;
+  color: var(--p-inv-ink);
+  font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.storefrontActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+  margin-top: var(--s-6);
+}
+
+.storefrontLink {
+  color: var(--n-accent-text);
+}
+
+.storefrontMedia {
+  position: relative;
+  min-height: calc(100svh - 64px);
+  overflow: hidden;
+  background: var(--p-inv-surface);
+}
+
+.storefrontPhoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% center;
+}
+
+/* La colección mantiene el foco en las fotos y deja precios y acciones a la vista. */
+.showcaseHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-6);
+}
+
+.showcaseHead > div {
+  max-width: 62ch;
+}
+
+.showcaseGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-5);
+  margin: var(--s-7) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.homeProductCard {
+  gap: var(--s-3);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.homeProductCard > a {
+  aspect-ratio: 4 / 3;
+  padding: var(--s-4);
+  border-radius: var(--r-sm);
+  background: var(--n-paper);
+}
+
+.homeProductPhoto {
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .homeProductCard:hover .homeProductPhoto {
+    transform: scale(1.035);
+  }
+}
+
+.homeProductCard .homeProductPhoto {
+  mix-blend-mode: multiply;
+}
+
+.homeProductCard :global(h3) {
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.homeProductCard > div:last-child {
+  padding-top: var(--s-2);
+}
+
+/* El selector se presenta como una herramienta dentro de la tienda, no como otro hero. */
+.compatibility {
+  background: var(--p-surface);
+}
+
+.compatibilityGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  gap: var(--s-7);
+}
+
+.compatibilityGrid > div:first-child {
+  max-width: 42ch;
+}
+
+.compatibilityGrid > div:first-child > a {
+  margin-top: var(--s-5);
+}
+
+@media (max-width: 899px) {
+  .storefrontHero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(280px, 44svh);
+    min-height: calc(100svh - 64px);
+  }
+
+  .storefrontCopy {
+    width: auto;
+    max-width: 760px;
+    justify-self: start;
+    padding: var(--s-7) max(var(--edge), calc((100vw - var(--wrap)) / 2));
+  }
+
+  .storefrontTitle {
+    max-width: 11ch;
+    font-size: clamp(3.25rem, 7.5vw, 5.25rem);
+  }
+
+  .storefrontMedia {
+    min-height: 0;
+  }
+
+  .showcaseGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-5) var(--s-4);
+  }
+
+  .compatibilityGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+  }
+}
+
+@media (max-width: 520px) {
+  .storefrontHero {
+    grid-template-rows: auto minmax(210px, 27svh);
+    min-height: calc(100svh - 108px);
+  }
+
+  .storefrontCopy {
+    padding: var(--s-6) max(var(--edge), env(safe-area-inset-left, 0px)) var(--s-5);
+  }
+
+  .storefrontEyebrow {
+    margin-bottom: var(--s-3);
+  }
+
+  .storefrontTitle {
+    max-width: 9ch;
+    font-size: clamp(3.1rem, 12vw, 4.25rem);
+  }
+
+  .storefrontLead {
+    margin-top: var(--s-4);
+    font-size: 1rem;
+  }
+
+  .storefrontActions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--s-2);
+    margin-top: var(--s-5);
+  }
+
+  .storefrontMedia {
+    min-height: 210px;
+  }
+
+  .showcaseGrid {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--s-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homeProductPhoto {
+    transition: none;
+  }
+}
