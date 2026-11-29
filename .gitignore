@@ -15,5 +15,8 @@ next-env.ts
 next-env.d.ts
 out/
 
+# Vercel
+.vercel
+
 # macOS
 .DS_Store
