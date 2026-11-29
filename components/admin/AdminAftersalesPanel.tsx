@@ -58,10 +58,11 @@ export default function AdminAftersalesPanel() {
     };
   }, [user?.role]);
 
+  const remoteIds = new Set(remoteCases.map((remote) => remote.id));
   const mergedCases = [
     ...remoteCases,
-    ...localCases.filter((entry) => !remoteCases.some((remote) => remote.id === entry.id)),
-  ].sort((a, b) => b.createdAt - a.createdAt);
+    ...localCases.filter((entry) => !remoteIds.has(entry.id)),
+  ].toSorted((a, b) => b.createdAt - a.createdAt);
 
   async function updateStatus(caseId: string, nextStatus: AftersalesStatus) {
     setUpdatingId(caseId);

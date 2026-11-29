@@ -34,16 +34,45 @@ const BASE_ITEMS: CatalogItem[] = STORE_PRODUCTS.map((p) => ({
   imageAlt: p.images[0].alt,
 }));
 
+const BASE_CATEGORIES: string[] = [...new Set(BASE_ITEMS.map((product) => product.category))];
+
 export default function CatalogBrowser() {
   const { add, setOpen } = useCart();
   const { ids: savedIds } = useFavorites();
   const [items, setItems] = useState<CatalogItem[]>(BASE_ITEMS);
-  const [categoryNames, setCategoryNames] = useState<string[]>([
-    ...new Set(BASE_ITEMS.map((product) => product.category)),
-  ]);
+  const [categoryNames, setCategoryNames] = useState<string[]>(BASE_CATEGORIES);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Todas");
   const [sort, setSort] = useState("featured");
+  const [urlHydrated, setUrlHydrated] = useState(false);
+
+  // Hidrata filtros desde la URL (?q=, ?categoria=, ?orden=) para que los enlaces compartidos conserven el estado.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const initialQuery = params.get("q");
+    const initialCat = params.get("categoria");
+    const initialSort = params.get("orden");
+    if (initialQuery) setQuery(initialQuery);
+    if (initialCat) setCategory(initialCat);
+    if (initialSort === "low" || initialSort === "high" || initialSort === "featured") setSort(initialSort);
+    setUrlHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!urlHydrated) return;
+    const params = new URLSearchParams(window.location.search);
+    if (query.trim()) params.set("q", query.trim());
+    else params.delete("q");
+    if (category !== "Todas") params.set("categoria", category);
+    else params.delete("categoria");
+    if (sort !== "featured") params.set("orden", sort);
+    else params.delete("orden");
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [query, category, sort, urlHydrated]);
 
   useEffect(() => {
     let active = true;
@@ -80,19 +109,24 @@ export default function CatalogBrowser() {
 
   const deferredQuery = useDeferredValue(query);
   const categories = ["Todas", ...categoryNames, "Guardados"];
+  const savedSet = new Set(savedIds);
   const term = deferredQuery.trim().toLocaleLowerCase("es-CL");
-  const products = items.filter((product) => {
+  const filtered = items.filter((product) => {
     const matchesCategory =
       category === "Todas" ||
-      (category === "Guardados" ? savedIds.includes(product.id) : product.category === category);
+      (category === "Guardados" ? savedSet.has(product.id) : product.category === category);
     const matchesTerm = `${product.title} ${product.category} ${product.summary}`
       .toLocaleLowerCase("es-CL")
       .includes(term);
     return matchesCategory && matchesTerm;
   });
 
-  if (sort === "low") products.sort((a, b) => a.price - b.price);
-  if (sort === "high") products.sort((a, b) => b.price - a.price);
+  const products =
+    sort === "low"
+      ? filtered.toSorted((a, b) => a.price - b.price)
+      : sort === "high"
+        ? filtered.toSorted((a, b) => b.price - a.price)
+        : filtered;
 
   return (
     <section className={styles.page} aria-labelledby="catalog-title">

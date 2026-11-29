@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import Gallery from "@/components/product/Gallery";
 import ProductMediaShowcase from "@/components/product/ProductMediaShowcase";
 import AddToCart from "@/components/store/AddToCart";
@@ -8,6 +9,9 @@ import styles from "@/components/store/demo.module.css";
 import store from "@/components/store/store.module.css";
 import { ACCESSORIES, PRODUCT, STORE_PRODUCTS, formatCLP, type GalleryImage } from "@/lib/catalog";
 import { getProductBySlugOrId } from "@/lib/catalog-service";
+
+// Deduplica la lectura en Neon entre generateMetadata() y el render de la página en la misma petición.
+const getCachedProduct = cache((slug: string) => getProductBySlugOrId(slug));
 
 export const dynamicParams = true;
 
@@ -24,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: `${staticProd.summary} ${formatCLP(staticProd.price)} IVA incluido en NODO.`,
     };
   }
-  const dynamicProd = await getProductBySlugOrId(slug);
+  const dynamicProd = await getCachedProduct(slug);
   if (!dynamicProd) return { title: "Producto no encontrado" };
   return {
     title: dynamicProd.title,
@@ -56,7 +60,7 @@ const ACCESSORY_NOTES: Record<string, { compat: string; detail: string; specs: r
 export default async function AccessoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const staticProd = ACCESSORIES.find((item) => item.id === slug);
-  const dynamicProd = staticProd ? null : await getProductBySlugOrId(slug);
+  const dynamicProd = staticProd ? null : await getCachedProduct(slug);
   if (!staticProd && !dynamicProd) notFound();
 
   const product: {

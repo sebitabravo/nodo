@@ -2,8 +2,8 @@
 
 import {
   createContext,
+  use,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useReducer,
@@ -17,6 +17,7 @@ import { fetchProductsDedup, setDatabaseEnabled } from "@/lib/client-cache";
 import { loadScenario } from "@/lib/fixtures";
 
 const STORAGE_KEY = "nodo-cart";
+const BASE_PRODUCT_IDS = new Set<string>(STORE_PRODUCTS.map((base) => base.id));
 
 interface CartState {
   lines: readonly CartLine[];
@@ -54,7 +55,7 @@ export default function CartProvider({ children, dbEnabled = false }: { children
   const [, setCatalogVersion] = useState(0);
   const skipNextRemoteSync = useRef(false);
 
-  const hasCustomLine = lines.some((line) => !STORE_PRODUCTS.some((base) => base.id === line.productId));
+  const hasCustomLine = lines.some((line) => !BASE_PRODUCT_IDS.has(line.productId));
 
   useEffect(() => {
     // Solo sincroniza /api/products globalmente si el carro contiene un SKU dinámico fuera del catálogo base.
@@ -146,11 +147,11 @@ export default function CartProvider({ children, dbEnabled = false }: { children
     }),
     [lines, add, setQty, remove, clear, open, ready],
   );
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  return <CartContext value={value}>{children}</CartContext>;
 }
 
 export function useCart(): CartState {
-  const cart = useContext(CartContext);
+  const cart = use(CartContext);
   if (!cart) throw new Error("useCart must be used inside <CartProvider>");
   return cart;
 }
