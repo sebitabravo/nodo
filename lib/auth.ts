@@ -20,10 +20,17 @@ interface StoredUser extends PublicUser {
 export const AUTH_COOKIE = "nodo_auth";
 export const AUTH_HINT_COOKIE = "nodo_auth_hint";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
+const DEMO_USER_IDS = ["usr-admin-nodo", "usr-cliente-nodo"];
+
+function localDemoAccountsEnabled(): boolean {
+  return process.env.VERCEL !== "1" && !isDatabaseConfigured();
+}
 
 // Secreto HMAC para firmar cookies de sesión. En producción define AUTH_SECRET en Vercel.
 function authSecret(): string {
-  return process.env.AUTH_SECRET?.trim() || "nodo-local-dev-auth-secret-change-in-vercel";
+  const secret = process.env.AUTH_SECRET?.trim();
+  if (!secret && process.env.VERCEL === "1") throw new Error("AUTH_SECRET no está configurado.");
+  return secret || "nodo-local-dev-auth-secret-change-in-vercel";
 }
 
 export function hashPassword(password: string): string {
@@ -76,6 +83,7 @@ export function verifySessionToken(token: string | undefined): PublicUser | null
     const parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as TokenPayload;
     if (!parsed || typeof parsed.sub !== "string" || typeof parsed.exp !== "number") return null;
     if (parsed.exp < Math.floor(Date.now() / 1000)) return null;
+    if (!localDemoAccountsEnabled() && DEMO_USER_IDS.includes(parsed.sub)) return null;
     if (parsed.role !== "ADMIN" && parsed.role !== "CUSTOMER") return null;
     return {
       id: parsed.sub,
@@ -132,7 +140,7 @@ const globalStore = globalThis as typeof globalThis & { __nodoUsers?: StoredUser
 function getLocalUsers(): StoredUser[] {
   if (!globalStore.__nodoUsers) {
     const now = Date.now();
-    globalStore.__nodoUsers = [
+    globalStore.__nodoUsers = localDemoAccountsEnabled() ? [
       {
         id: "usr-admin-nodo",
         name: "Administrador NODO",
@@ -149,26 +157,9 @@ function getLocalUsers(): StoredUser[] {
         passwordHash: hashPassword("Cliente123!"),
         createdAt: now - 86_400_000 * 3,
       },
-    ];
+    ] : [];
   }
   return globalStore.__nodoUsers;
-}
-
-let dbSeeded = false;
-async function ensureDemoUsersInDb(): Promise<void> {
-  if (dbSeeded || !isDatabaseConfigured()) return;
-  await ensureSchema();
-  const sql = getSql();
-  const existing = (await sql`SELECT COUNT(*)::int AS total FROM users`) as { total: number }[];
-  if ((existing[0]?.total ?? 0) === 0) {
-    await sql`
-      INSERT INTO users (id, name, email, password_hash, role) VALUES
-        ('usr-admin-nodo', 'Administrador NODO', 'admin@nodo.cl', ${hashPassword("Admin123!")}, 'ADMIN'),
-        ('usr-cliente-nodo', 'Camila Demo', 'cliente@nodo.cl', ${hashPassword("Cliente123!")}, 'CUSTOMER')
-      ON CONFLICT (email) DO NOTHING
-    `;
-  }
-  dbSeeded = true;
 }
 
 export function normalizeEmail(email: string): string {
@@ -180,7 +171,7 @@ export async function authenticateUser(email: string, password: string): Promise
   if (!cleanEmail || !password) return null;
 
   if (isDatabaseConfigured()) {
-    await ensureDemoUsersInDb();
+    await ensureSchema();
     const sql = getSql();
     const rows = (await sql`
       SELECT id, name, email, password_hash, role, created_at
@@ -194,7 +185,7 @@ export async function authenticateUser(email: string, password: string): Promise
       created_at: string | Date;
     }[];
     const row = rows[0];
-    if (!row || !verifyPassword(password, row.password_hash)) return null;
+    if (!row || DEMO_USER_IDS.includes(row.id) || !verifyPassword(password, row.password_hash)) return null;
     return {
       id: row.id,
       name: row.name,
@@ -235,7 +226,7 @@ export async function registerUser(input: {
   const createdAt = Date.now();
 
   if (isDatabaseConfigured()) {
-    await ensureDemoUsersInDb();
+    await ensureSchema();
     const sql = getSql();
     const dup = (await sql`SELECT id FROM users WHERE email = ${email} LIMIT 1`) as { id: string }[];
     if (dup.length > 0) {
@@ -259,7 +250,7 @@ export async function registerUser(input: {
 
 export async function listUsers(): Promise<PublicUser[]> {
   if (isDatabaseConfigured()) {
-    await ensureDemoUsersInDb();
+    await ensureSchema();
     const sql = getSql();
     const rows = (await sql`
       SELECT id, name, email, role, created_at
@@ -282,7 +273,7 @@ export async function updateUserRole(
   role: UserRole,
 ): Promise<{ ok: true; user: PublicUser } | { ok: false; status: number; error: string }> {
   if (isDatabaseConfigured()) {
-    await ensureDemoUsersInDb();
+    await ensureSchema();
     const sql = getSql();
     const rows = (await sql`
       UPDATE users SET role = ${role} WHERE id = ${userId}
@@ -309,6 +300,40 @@ export async function updateUserRole(
     ok: true,
     user: { id: user.id, name: user.name, email: user.email, role: user.role, createdAt: user.createdAt },
   };
+}
+
+const ORDER_COOKIE_PREFIX = "nodo_order_";
+
+function orderCookieSignature(orderId: string): string {
+  return createHmac("sha256", authSecret()).update(`guest-order:${orderId}`).digest("base64url");
+}
+
+export function attachGuestOrderCookie(response: NextResponse, orderId: string): NextResponse {
+  response.cookies.set(`${ORDER_COOKIE_PREFIX}${orderId}`, orderCookieSignature(orderId), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+  return response;
+}
+
+export async function guestOrderIds(): Promise<string[]> {
+  const store = await cookies();
+  return store.getAll().flatMap(({ name, value }) => {
+    if (!name.startsWith(ORDER_COOKIE_PREFIX)) return [];
+    const orderId = name.slice(ORDER_COOKIE_PREFIX.length);
+    if (!/^NODO-[A-Z0-9]{6}-[A-F0-9]{6}$/.test(orderId)) return [];
+    const actual = Buffer.from(value);
+    const expected = Buffer.from(orderCookieSignature(orderId));
+    return actual.length === expected.length && timingSafeEqual(actual, expected) ? [orderId] : [];
+  });
+}
+
+export async function getOrderAccess() {
+  const [user, guestIds] = await Promise.all([getCurrentUser(), guestOrderIds()]);
+  return { userId: user?.id, guestIds };
 }
 
 export async function getCurrentUser(): Promise<PublicUser | null> {

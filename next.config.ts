@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  env: {
+    NEXT_PUBLIC_NODO_LOCAL_ACCOUNTS: process.env.VERCEL === "1" || process.env.DATABASE_URL ? "0" : "1",
+  },
   poweredByHeader: false,
   compress: true,
   images: {

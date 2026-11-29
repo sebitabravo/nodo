@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminRequest } from "@/lib/auth";
+import { getOrderAccess, isAdminRequest } from "@/lib/auth";
 import { type AftersalesCase, type AftersalesStatus } from "@/lib/aftersales";
 import { ensureSchema, getSql, isDatabaseConfigured } from "@/lib/db";
+import { getOrderFromDb } from "@/lib/order-service";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,9 @@ export async function GET(request: NextRequest) {
   }
 
   if (isDatabaseConfigured()) {
+    if (orderId && !isAdmin && !(await getOrderFromDb(orderId, await getOrderAccess()))) {
+      return NextResponse.json({ error: "Pedido no encontrado." }, { status: 404 });
+    }
     await ensureSchema();
     const sql = getSql();
     const rows = (orderId
@@ -98,6 +102,10 @@ export async function POST(request: NextRequest) {
   };
 
   if (isDatabaseConfigured()) {
+    const access = (await isAdminRequest(request)) ? undefined : await getOrderAccess();
+    if (!(await getOrderFromDb(orderId, access))) {
+      return NextResponse.json({ error: "Pedido no encontrado." }, { status: 404 });
+    }
     await ensureSchema();
     const sql = getSql();
     await sql`

@@ -29,11 +29,17 @@ NODO funciona en **modo dual automático**:
 2. **Autenticación:**
    - `AUTH_SECRET` = cadena aleatoria de al menos 32 caracteres para firmar cookies `HttpOnly`.
 3. **Flow.cl (Sandbox o Producción):**
-   - `FLOW_ENV` = `sandbox` (pruebas en `https://sandbox.flow.cl/api`) o `production` (`https://www.flow.cl/api`).
-   - `FLOW_API_KEY` = tu API Key desde Flow (`Mis datos → Integración`).
+   - `FLOW_ENV` = `sandbox` para pruebas en `https://sandbox.flow.cl/api` o `production` para pagos reales en `https://www.flow.cl/api`. Déjalo vacío para usar el simulador local cuando no haya llaves.
+   - `FLOW_API_KEY` = tu API Key desde la cuenta Flow del mismo ambiente.
    - `FLOW_SECRET_KEY` = tu Secret Key para firmar los parámetros con `HMAC-SHA256`.
    - `SITE_URL` = tu dominio público en Vercel (`https://tu-tienda.vercel.app`) para `urlConfirmation` y `urlReturn`.
-4. **Inicializar tablas (una sola vez; la API también ejecuta `ensureSchema()` automáticamente):**
+   - En Sandbox, crea la cuenta en `sandbox.flow.cl` y guarda credenciales sensibles en Vercel. La aplicación redirige a la página hospedada por Flow. Webpay en Sandbox acepta la tarjeta `4051885600446623`, cualquier vencimiento y CVV `123`. En la simulación del banco usa RUT `11111111-1` y clave `123`.
+   - Si no hay llaves ni `FLOW_ENV`, se activa el simulador local. Una configuración incompleta deja el pago desactivado para evitar cobros o confirmaciones incorrectas.
+4. **Correos transaccionales e indexación (opcionales):**
+   - `RESEND_API_KEY` = API key de Resend para enviar automáticamente el correo de confirmación con copia íntegra del contrato al confirmarse el pago en `/api/flow/confirmation`.
+   - `EMAIL_FROM` = remitente verificado (ej. `NODO <pedidos@nodo.cl>`).
+   - `SITE_INDEXABLE` = `true` para habilitar indexación en buscadores (`robots`).
+5. **Inicializar tablas (una sola vez; la API también ejecuta `ensureSchema()` automáticamente):**
    ```bash
    pnpm db:init
    ```

@@ -21,19 +21,16 @@ import {
   type CheckoutForm,
 } from "@/lib/checkout";
 import { DEMO_FORM, loadScenario } from "@/lib/fixtures";
-import { buildOrderConfirmationEmail, type EmailTemplate } from "@/lib/emails";
+import { buildOrderConfirmationEmail } from "@/lib/emails";
 import {
   PAYMENT_METHODS,
-  demoInventory,
   demoOrderDate,
   orderSnapshot,
   parseOrders,
-  parseStockOverrides,
-  paymentMethodLabel,
   saveOrders,
-  stockOverrideSnapshot,
   type DemoOrder,
   type PaymentMethodId,
+  type PaymentEnvironment,
 } from "@/lib/demo-orders";
 import { ADDRESS_CHANGE, addressSnapshot, parseAddresses, type SavedAddress } from "@/lib/addresses";
 import { formatRut } from "@/lib/rut";
@@ -41,9 +38,8 @@ import { shippingQuoteForRegion } from "@/lib/shipping";
 
 type Status =
   | { kind: "idle" }
-  | { kind: "done"; orderId: string; emailPreview: EmailTemplate }
   | { kind: "stock"; available: number; productId: string }
-  | { kind: "storage" };
+  | { kind: "payment"; message: string };
 
 const FIELD_ORDER: readonly CheckoutField[] = ["name", "email", "phone", "rut", "region", "comuna", "street", "unit"];
 
@@ -89,12 +85,13 @@ function Field({
   );
 }
 
-export default function CheckoutFlow() {
+export default function CheckoutFlow({ paymentEnvironment }: { paymentEnvironment: PaymentEnvironment | null }) {
+  const isProdFlow = paymentEnvironment === "production";
   const { user } = useAuth();
-  const { lines, subtotal, count, ready, setOpen, setQty, remove, clear } = useCart();
+  const { lines, subtotal, count, ready, setOpen, setQty, remove } = useCart();
   const savedAddresses = parseAddresses(useSyncExternalStore(subscribeAddresses, addressSnapshot, () => "[]"));
   const [form, setForm] = useState<CheckoutForm>(EMPTY_FORM);
-  const [entryMode, setEntryMode] = useState<"choose" | "demo" | "manual">("choose");
+  const [entryMode, setEntryMode] = useState<"choose" | "demo" | "manual">(isProdFlow ? "manual" : "choose");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>("card");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<CheckoutErrors>({});
@@ -180,7 +177,7 @@ export default function CheckoutFlow() {
     }
 
     const destination = [normalized.comuna.trim(), normalized.region.trim()].filter(Boolean).join(", ");
-    const resolvedShipping = shippingQuoteForRegion(normalized.region);
+    setStatus({ kind: "idle" });
     setSubmitting(true);
 
     // Inicia orden de pago con Flow.cl (/api/flow/create -> Flow Sandbox/Prod o pasarela demo firmada).
@@ -229,54 +226,12 @@ export default function CheckoutFlow() {
         window.location.assign(flowData.redirectUrl);
         return;
       }
+      setStatus({ kind: "payment", message: flowData?.error ?? "No pudimos iniciar el pago. Intenta de nuevo." });
     } catch {
-      // Sin conectividad API: sigue con el respaldo local del navegador.
+      setStatus({ kind: "payment", message: "No pudimos conectar con el sistema de pago. Intenta de nuevo." });
     }
-
-    const orders = parseOrders(orderSnapshot());
-    const overrides = parseStockOverrides(stockOverrideSnapshot());
-    const inventory = demoInventory(orders, overrides);
-    const unavailableLine = lines.find((line) => line.qty > (inventory[line.productId] ?? 0));
-    if (unavailableLine) {
-      setStatus({ kind: "stock", available: inventory[unavailableLine.productId] ?? 0, productId: unavailableLine.productId });
-      setSubmitting(false);
-      return;
-    }
-
-    const items = lines.flatMap(({ productId, qty }) => {
-      const info = productInfo(productId);
-      return info ? [{ title: info.title, qty, price: info.price }] : [];
-    });
-    const order: DemoOrder = {
-      id: `${result.orderId}-${crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase()}`,
-      createdAt: now,
-      items,
-      subtotal,
-      shipping: resolvedShipping.cost,
-      state: "Confirmado",
-      paymentMethod,
-      destination,
-      notes: notes.trim() || undefined,
-    };
-    try {
-      saveOrders([order, ...orders]);
-    } catch {
-      setStatus({ kind: "storage" });
-      setSubmitting(false);
-      return;
-    }
-    const emailPreview = buildOrderConfirmationEmail({
-      orderId: order.id,
-      dateLabel: demoOrderDate.format(now),
-      items,
-      subtotal,
-      shipping: order.shipping,
-      customer: normalized,
-    });
-    clear();
-    setStatus({ kind: "done", orderId: order.id, emailPreview });
     setSubmitting(false);
-    window.scrollTo({ top: 0 });
+    summaryRef.current?.focus();
   }
 
   if (!ready) {
@@ -285,41 +240,6 @@ export default function CheckoutFlow() {
         <p className={`${styles.loading} body-3`} aria-busy="true">
           Cargando tu carro…
         </p>
-      </main>
-    );
-  }
-
-  if (status.kind === "done") {
-    return (
-      <main id="contenido" className={`${store.wrap} ${styles.done}`}>
-        <ol className={`${styles.stepper} caption-2`} aria-label="Pasos de compra">
-          <li data-state="done">1. Entrega</li>
-          <li data-state="done">2. Pago</li>
-          <li data-state="current">3. Confirmación</li>
-        </ol>
-        <h1 className={`${styles.orderTitle} ${store.reveal} heading-3`}>Pedido registrado</h1>
-        <p className={`${styles.notice} ${store.rise} body-3`}>
-          Tu número de pedido es <span className={styles.orderCode}>{status.orderId}</span> ({paymentMethodLabel(paymentMethod)}). No se realizó ningún cobro ni se generó un despacho.
-        </p>
-        <Link
-          className={`${store.button} ${store.rise} ${styles.doneCta} button-md`}
-          href={`/pedidos/${encodeURIComponent(status.orderId)}`}
-        >
-          Ver comprobante del pedido
-        </Link>
-        <Link className={`${store.inlineLink} ${store.rise}`} href="/pedidos">
-          Ver todos mis pedidos
-        </Link>
-        <details className={`${styles.emailPreview} ${store.rise}`}>
-          <summary className="body-4">Vista previa del correo de confirmación</summary>
-          <p className={`${styles.emailSubject} caption-2`}>
-            <strong>Asunto:</strong> {status.emailPreview.subject}
-          </p>
-          <pre className={styles.emailBody}>{status.emailPreview.body}</pre>
-        </details>
-        <Link className={`${store.inlineLink} ${store.rise} ${styles.doneLink}`} href="/">
-          Volver al inicio
-        </Link>
       </main>
     );
   }
@@ -366,9 +286,35 @@ export default function CheckoutFlow() {
 
       <div className={styles.layout}>
         <form className={styles.form} onSubmit={onSubmit} noValidate>
-          <div className={styles.entryActions}>
-            {entryMode === "choose" ? (
-              <>
+          {!isProdFlow && (
+            <div className={styles.entryActions}>
+              {entryMode === "choose" ? (
+                <>
+                  <button
+                    type="button"
+                    className={store.textAction}
+                    onClick={() => {
+                      setForm(DEMO_FORM);
+                      setErrors({});
+                      setEntryMode("demo");
+                    }}
+                  >
+                    Usar datos de prueba
+                  </button>
+                  <button type="button" className={`${store.button} button-md`} onClick={() => setEntryMode("manual")}>
+                    Ingresar datos de entrega
+                  </button>
+                </>
+              ) : entryMode === "demo" ? (
+                <>
+                  <p className="body-4">
+                    Despacho de ejemplo a {form.comuna}, {form.region}.
+                  </p>
+                  <button type="button" className={store.textAction} onClick={() => setEntryMode("manual")}>
+                    Revisar o editar datos
+                  </button>
+                </>
+              ) : (
                 <button
                   type="button"
                   className={store.textAction}
@@ -380,33 +326,9 @@ export default function CheckoutFlow() {
                 >
                   Usar datos de prueba
                 </button>
-                <button type="button" className={`${store.button} button-md`} onClick={() => setEntryMode("manual")}>
-                  Ingresar datos de entrega
-                </button>
-              </>
-            ) : entryMode === "demo" ? (
-              <>
-                <p className="body-4">
-                  Despacho de ejemplo a {form.comuna}, {form.region}.
-                </p>
-                <button type="button" className={store.textAction} onClick={() => setEntryMode("manual")}>
-                  Revisar o editar datos
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className={store.textAction}
-                onClick={() => {
-                  setForm(DEMO_FORM);
-                  setErrors({});
-                  setEntryMode("demo");
-                }}
-              >
-                Usar datos de prueba
-              </button>
-            )}
-          </div>
+              )}
+            </div>
+          )}
 
           {addresses.length > 0 && (
             <div className={styles.savedAddresses}>
@@ -430,10 +352,9 @@ export default function CheckoutFlow() {
           )}
 
           <div ref={summaryRef} tabIndex={-1} aria-live="assertive" className={styles.alerts}>
-            {status.kind === "storage" && (
+            {status.kind === "payment" && (
               <div className={styles.alert} role="alert">
-                <p className="body-4">No pudimos guardar el pedido en este navegador.</p>
-                <p className="body-6">Activa el almacenamiento local y vuelve a intentar.</p>
+                <p className="body-4">{status.message}</p>
               </div>
             )}
             {errorList.length > 0 && (
@@ -476,7 +397,15 @@ export default function CheckoutFlow() {
                 <Field id="name" error={errors.name}>
                   <input className={styles.input} autoComplete="name" enterKeyHint="next" {...bind("name")} />
                 </Field>
-                <Field id="email" hint="Usa un correo ficticio para esta compra de prueba." error={errors.email}>
+                <Field
+                  id="email"
+                  hint={
+                    isProdFlow
+                      ? "Te enviaremos el comprobante con copia íntegra del contrato a este correo."
+                      : "Flow Sandbox necesita un correo válido del pagador. La prueba no realiza un cobro real."
+                  }
+                  error={errors.email}
+                >
                   <input
                     className={styles.input}
                     type="email"
@@ -500,7 +429,11 @@ export default function CheckoutFlow() {
 
               <fieldset className={styles.group}>
                 <legend className="heading-6">Boleta</legend>
-                <Field id="rut" hint="Usa un RUT ficticio para esta compra de prueba." error={errors.rut}>
+                <Field
+                  id="rut"
+                  hint={isProdFlow ? "Para emitir tu boleta electrónica." : "Usa un RUT ficticio para esta compra de prueba."}
+                  error={errors.rut}
+                >
                   <input
                     className={styles.input}
                     inputMode="text"
@@ -600,8 +533,18 @@ export default function CheckoutFlow() {
 
           {entryMode !== "choose" && (
             <div className={styles.submitWrap}>
-              <p className="caption-2">Serás redirigido a la pasarela Flow (modo sandbox demo, sin cobro real).</p>
-              <button type="submit" className={`${store.button} ${styles.pay} button-md`} disabled={submitting} aria-busy={submitting}>
+              <p className="caption-2">
+                {paymentEnvironment === "production" && "Completarás el pago en la pasarela de Flow."}
+                {paymentEnvironment === "sandbox" && "Flow Sandbox puede mostrar un simulador: elige pagar o rechazar para recorrer cada resultado, sin un cobro real."}
+                {paymentEnvironment === "demo" && "Podrás simular el pago desde NODO, sin realizar un cobro."}
+                {paymentEnvironment === null && "Los pagos no están disponibles en este momento."}
+              </p>
+              {paymentEnvironment === "sandbox" && paymentMethod === "card" && (
+                <p className={`${styles.hint} caption-2`}>
+                  Si Flow muestra el formulario de Webpay, usa la tarjeta de prueba 4051 8856 0044 6623, cualquier vencimiento y CVV 123; en el banco simulado, RUT 11111111-1 y clave 123.
+                </p>
+              )}
+              <button type="submit" className={`${store.button} ${styles.pay} button-md`} disabled={submitting || paymentEnvironment === null} aria-busy={submitting}>
                 {submitting ? "Conectando con Flow…" : `Pagar con Flow · ${formatCLP(subtotal + shippingQuote.cost)}`}
               </button>
               <Link href="/checkout/cancelado" className={store.inlineLink}>

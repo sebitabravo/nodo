@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { FLOW_STATUS, getFlowPaymentStatus, type FlowStatusCode } from "@/lib/flow";
+import { getFlowPaymentStatus, type FlowStatusCode } from "@/lib/flow";
+import { sendOrderConfirmationEmail } from "@/lib/mailer";
 import { finalizeFlowOrderStatus } from "@/lib/order-service";
 
 export const dynamic = "force-dynamic";
@@ -28,28 +29,25 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Token de Flow faltante." }, { status: 400 });
   }
 
-  const status = await getFlowPaymentStatus(token, outcome);
-  if (!status) {
-    return NextResponse.json({ error: "Token de Flow inválido o no verificable." }, { status: 400 });
+  try {
+    const status = await getFlowPaymentStatus(token, outcome);
+    if (!status) {
+      return NextResponse.json({ error: "Token de Flow inválido o no verificable." }, { status: 400 });
+    }
+    const order = await finalizeFlowOrderStatus(status, token);
+    if (!order) return NextResponse.json({ error: "El pago no corresponde a un pedido activo." }, { status: 409 });
+    if (status.status === 2) {
+      await sendOrderConfirmationEmail(order, status.payer);
+    }
+    return NextResponse.json({
+      ok: true,
+      mode: status.mode,
+      commerceOrder: order.id,
+      flowOrder: order.flowOrder,
+      status: status.status,
+      paymentStatus: order.paymentStatus,
+    });
+  } catch {
+    return NextResponse.json({ error: "No pudimos verificar el pago en este momento." }, { status: 503 });
   }
-
-  const paymentStatus =
-    status.status === FLOW_STATUS.PAID
-      ? "paid"
-      : status.status === FLOW_STATUS.REJECTED
-        ? "rejected"
-        : status.status === FLOW_STATUS.ANNULLED
-          ? "annulled"
-          : "pending";
-
-  const order = await finalizeFlowOrderStatus(status.commerceOrder, paymentStatus, status.flowOrder);
-  return NextResponse.json({
-    ok: true,
-    mode: status.mode,
-    commerceOrder: status.commerceOrder,
-    flowOrder: status.flowOrder,
-    status: status.status,
-    paymentStatus,
-    order,
-  });
 }

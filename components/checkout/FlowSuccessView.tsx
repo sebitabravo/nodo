@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/store/CartProvider";
+import type { PaymentEnvironment } from "@/lib/demo-orders";
 import { orderSnapshot, parseOrders, saveOrders } from "@/lib/demo-orders";
 import type { EmailTemplate } from "@/lib/emails";
 import styles from "./checkout.module.css";
@@ -11,9 +12,11 @@ import store from "@/components/store/store.module.css";
 export default function FlowSuccessView({
   orderId,
   flowOrder,
+  paymentEnvironment,
 }: {
   orderId: string;
   flowOrder?: string;
+  paymentEnvironment?: PaymentEnvironment;
 }) {
   const { clear } = useCart();
   const [emailPreview, setEmailPreview] = useState<EmailTemplate | null>(null);
@@ -52,8 +55,10 @@ export default function FlowSuccessView({
       <h1 className={`${styles.orderTitle} ${store.reveal} heading-3`}>Pago confirmado con Flow</h1>
       <p className={`${styles.notice} ${store.rise} body-3`}>
         Tu pedido <span className={styles.orderCode}>{orderId || "NODO"}</span>
-        {flowOrder ? ` (Orden Flow ${flowOrder})` : ""} quedó registrado y pagado en modo de prueba. No se realizó
-        ningún cobro real.
+        {flowOrder ? ` (Orden Flow ${flowOrder})` : ""} quedó registrado.
+        {paymentEnvironment === "demo" && " El pago se confirmó en el simulador de NODO, sin cobro."}
+        {paymentEnvironment === "sandbox" && " Flow Sandbox confirmó este pago de prueba, sin cobro real."}
+        {(paymentEnvironment === "production" || !paymentEnvironment) && " Flow confirmó el pago."}
       </p>
 
       {orderId && (

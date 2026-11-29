@@ -8,7 +8,7 @@ export type DataScenario = "demo" | "worst" | "edge" | "empty" | "stockout";
 
 export const DEMO_FORM: CheckoutForm = {
   name: "Camila Demo",
-  email: "camila@example.com",
+  email: "",
   phone: "",
   rut: "12.345.678-5",
   region: "La Araucanía",

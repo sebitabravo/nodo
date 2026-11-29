@@ -149,47 +149,49 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
           </p>
         </form>
 
-        <aside className={styles.summaryCard} aria-labelledby="demo-accounts-title">
-          <h2 id="demo-accounts-title" className="heading-6">
-            Accesos rápidos de demostración
-          </h2>
-          <p className={`${store.muted} body-6`}>
-            Usa cualquiera de los dos perfiles para probar autorización por roles (RBAC) en un clic:
-          </p>
-          <div className={styles.demoAccountList}>
-            <div className={styles.demoAccountRow}>
-              <div>
-                <p className="body-4">Administrador</p>
-                <p className={`${store.muted} caption-2`}>admin@nodo.cl · Admin123!</p>
+        {process.env.NEXT_PUBLIC_NODO_LOCAL_ACCOUNTS === "1" && (
+          <aside className={styles.summaryCard} aria-labelledby="demo-accounts-title">
+            <h2 id="demo-accounts-title" className="heading-6">
+              Accesos rápidos de demostración
+            </h2>
+            <p className={`${store.muted} body-6`}>
+              Usa cualquiera de los dos perfiles para probar autorización por roles (RBAC) en un clic:
+            </p>
+            <div className={styles.demoAccountList}>
+              <div className={styles.demoAccountRow}>
+                <div>
+                  <p className="body-4">Administrador</p>
+                  <p className={`${store.muted} caption-2`}>admin@nodo.cl · Admin123!</p>
+                </div>
+                <button
+                  type="button"
+                  className={store.textAction}
+                  disabled={submitting}
+                  onClick={() => quickDemoLogin("admin@nodo.cl", "Admin123!", "/admin")}
+                >
+                  Entrar como Admin
+                </button>
               </div>
-              <button
-                type="button"
-                className={store.textAction}
-                disabled={submitting}
-                onClick={() => quickDemoLogin("admin@nodo.cl", "Admin123!", "/admin")}
-              >
-                Entrar como Admin
-              </button>
-            </div>
-            <div className={styles.demoAccountRow}>
-              <div>
-                <p className="body-4">Cliente</p>
-                <p className={`${store.muted} caption-2`}>cliente@nodo.cl · Cliente123!</p>
+              <div className={styles.demoAccountRow}>
+                <div>
+                  <p className="body-4">Cliente</p>
+                  <p className={`${store.muted} caption-2`}>cliente@nodo.cl · Cliente123!</p>
+                </div>
+                <button
+                  type="button"
+                  className={store.textAction}
+                  disabled={submitting}
+                  onClick={() => quickDemoLogin("cliente@nodo.cl", "Cliente123!", "/cuenta")}
+                >
+                  Entrar como Cliente
+                </button>
               </div>
-              <button
-                type="button"
-                className={store.textAction}
-                disabled={submitting}
-                onClick={() => quickDemoLogin("cliente@nodo.cl", "Cliente123!", "/cuenta")}
-              >
-                Entrar como Cliente
-              </button>
             </div>
-          </div>
-          <p className={`${store.muted} caption-2`}>
-            Las contraseñas se almacenan con hash scrypt y la sesión viaja en cookie HttpOnly firmada con HMAC-SHA256.
-          </p>
-        </aside>
+            <p className={`${store.muted} caption-2`}>
+              Las contraseñas se almacenan con hash scrypt y la sesión viaja en cookie HttpOnly firmada con HMAC-SHA256.
+            </p>
+          </aside>
+        )}
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminRequest } from "@/lib/auth";
+import { getOrderAccess, isAdminRequest } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/db";
 import { ORDER_STATES, type DemoOrder } from "@/lib/demo-orders";
 import { getLocalFlowOrderStore, getOrderFromDb, updateOrderStateInDb } from "@/lib/order-service";
@@ -8,19 +8,22 @@ export const dynamic = "force-dynamic";
 
 const ALLOWED_STATES: readonly string[] = [...ORDER_STATES, "Cancelado"];
 
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!isDatabaseConfigured()) {
-    const localOrder = getLocalFlowOrderStore().get(id) ?? null;
-    return NextResponse.json({ mode: "local", order: localOrder });
-  }
-
   try {
-    const order = await getOrderFromDb(id);
+    const access = (await isAdminRequest(request)) ? undefined : await getOrderAccess();
+    if (!isDatabaseConfigured()) {
+      const localOrder = !access || access.guestIds.includes(id) ? getLocalFlowOrderStore().get(id) : undefined;
+      if (!localOrder) return NextResponse.json({ mode: "local", order: null });
+      const { flowToken: _token, ...order } = localOrder;
+      return NextResponse.json({ mode: "local", order });
+    }
+
+    const order = await getOrderFromDb(id, access);
     if (!order) {
       return NextResponse.json({ error: "Pedido no encontrado." }, { status: 404 });
     }
-    return NextResponse.json({ mode: "neon", order });
+    return NextResponse.json({ mode: "neon", order }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return NextResponse.json({ error: "No pudimos consultar el pedido." }, { status: 500 });
   }
@@ -31,11 +34,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return NextResponse.json({ mode: "local" });
   }
 
-  const adminToken = process.env.ADMIN_TOKEN?.trim();
   const isAdmin = await isAdminRequest(request);
-  if (adminToken && !isAdmin) {
-    return NextResponse.json({ error: "No autorizado para gestionar pedidos." }, { status: 401 });
-  }
 
   let body: unknown;
   try {
@@ -52,6 +51,15 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const { id } = await params;
 
   try {
+    if (!isAdmin) {
+      if (state !== "Cancelado") {
+        return NextResponse.json({ error: "Solo un administrador puede cambiar este estado." }, { status: 403 });
+      }
+      if (!(await getOrderFromDb(id, await getOrderAccess()))) {
+        return NextResponse.json({ error: "Pedido no encontrado." }, { status: 404 });
+      }
+    }
+
     const result = await updateOrderStateInDb(id, state as DemoOrder["state"]);
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: result.status });

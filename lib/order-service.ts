@@ -9,8 +9,10 @@ import {
   demoInventory,
   type DemoOrder,
   type PaymentMethodId,
+  type PaymentEnvironment,
   type PaymentStatus,
 } from "./demo-orders";
+import { flowPaymentStatus, type CreateFlowPaymentResult, type FlowPaymentStatus } from "./flow";
 import { ensureSchema, getSql, isDatabaseConfigured } from "./db";
 
 // Reglas puras y capa de persistencia dual (Neon Postgres + memoria local para Flow) para pedidos e inventario.
@@ -80,12 +82,19 @@ export async function getStockOverridesFromDb(): Promise<Record<string, number>>
   return overrides;
 }
 
-export async function listOrdersFromDb(): Promise<DemoOrder[]> {
+export interface OrderAccess {
+  userId?: string;
+  guestIds: string[];
+}
+
+export async function listOrdersFromDb(access?: OrderAccess): Promise<DemoOrder[]> {
   await ensureSchema();
   const sql = getSql();
   const orderRows = (await sql`
-    SELECT id, created_at, subtotal, shipping, state, payment_method, destination, notes
+    SELECT id, created_at, subtotal, shipping, state, payment_method, payment_status, payment_environment, flow_order, destination, notes
     FROM orders
+    WHERE ${!access} OR user_id = ${access?.userId ?? null}
+       OR (user_id IS NULL AND id = ANY(${access?.guestIds ?? []}::text[]))
     ORDER BY created_at DESC
     LIMIT 200
   `) as {
@@ -95,6 +104,9 @@ export async function listOrdersFromDb(): Promise<DemoOrder[]> {
     shipping: number;
     state: DemoOrder["state"];
     payment_method: PaymentMethodId;
+    payment_status: PaymentStatus;
+    payment_environment: PaymentEnvironment | null;
+    flow_order: string | null;
     destination: string | null;
     notes: string | null;
   }[];
@@ -104,6 +116,7 @@ export async function listOrdersFromDb(): Promise<DemoOrder[]> {
   const itemRows = (await sql`
     SELECT order_id, title, qty, price
     FROM order_items
+    WHERE order_id = ANY(${orderRows.map(({ id }) => id)}::text[])
     ORDER BY id ASC
   `) as {
     order_id: string;
@@ -127,18 +140,23 @@ export async function listOrdersFromDb(): Promise<DemoOrder[]> {
     shipping: Number(row.shipping),
     state: row.state,
     paymentMethod: row.payment_method,
+    paymentStatus: row.payment_status,
+    paymentEnvironment: row.payment_environment ?? undefined,
+    flowOrder: row.flow_order ?? undefined,
     destination: row.destination ?? undefined,
     notes: row.notes ?? undefined,
   }));
 }
 
-export async function getOrderFromDb(orderId: string): Promise<DemoOrder | null> {
+export async function getOrderFromDb(orderId: string, access?: OrderAccess): Promise<DemoOrder | null> {
   await ensureSchema();
   const sql = getSql();
   const rows = (await sql`
-    SELECT id, created_at, subtotal, shipping, state, payment_method, destination, notes
+    SELECT id, created_at, subtotal, shipping, state, payment_method, payment_status, payment_environment, flow_order, destination, notes
     FROM orders
     WHERE id = ${orderId}
+      AND (${!access} OR user_id = ${access?.userId ?? null}
+        OR (user_id IS NULL AND id = ANY(${access?.guestIds ?? []}::text[])))
     LIMIT 1
   `) as {
     id: string;
@@ -147,6 +165,9 @@ export async function getOrderFromDb(orderId: string): Promise<DemoOrder | null>
     shipping: number;
     state: DemoOrder["state"];
     payment_method: PaymentMethodId;
+    payment_status: PaymentStatus;
+    payment_environment: PaymentEnvironment | null;
+    flow_order: string | null;
     destination: string | null;
     notes: string | null;
   }[];
@@ -169,6 +190,9 @@ export async function getOrderFromDb(orderId: string): Promise<DemoOrder | null>
     shipping: Number(row.shipping),
     state: row.state,
     paymentMethod: row.payment_method,
+    paymentStatus: row.payment_status,
+    paymentEnvironment: row.payment_environment ?? undefined,
+    flowOrder: row.flow_order ?? undefined,
     destination: row.destination ?? undefined,
     notes: row.notes ?? undefined,
   };
@@ -245,8 +269,7 @@ export async function updateOrderStateInDb(
   nextState: DemoOrder["state"],
 ): Promise<{ ok: true; order: DemoOrder } | { ok: false; status: number; error: string }> {
   await ensureSchema();
-  const orders = await listOrdersFromDb();
-  const existing = orders.find((o) => o.id === orderId);
+  const existing = await getOrderFromDb(orderId);
   if (!existing) {
     return { ok: false, status: 404, error: "Pedido no encontrado." };
   }
@@ -258,7 +281,14 @@ export async function updateOrderStateInDb(
     };
   }
   const sql = getSql();
-  await sql`UPDATE orders SET state = ${nextState} WHERE id = ${orderId}`;
+  const updated = await sql`
+    UPDATE orders SET state = ${nextState}
+    WHERE id = ${orderId} AND state = ${existing.state}
+    RETURNING id
+  `;
+  if (!updated.length) {
+    return { ok: false, status: 409, error: "El estado del pedido cambió. Actualiza la página e inténtalo de nuevo." };
+  }
   return { ok: true, order: { ...existing, state: nextState } };
 }
 
@@ -370,47 +400,71 @@ export async function createFlowAwareOrder(payload: CreateOrderPayload): Promise
   return { ok: true, order };
 }
 
-export async function attachFlowDataToOrder(orderId: string, flowToken: string, flowOrder: string): Promise<void> {
-  if (isDatabaseConfigured()) {
-    await ensureSchema();
-    const sql = getSql();
-    await sql`UPDATE orders SET flow_token = ${flowToken}, flow_order = ${flowOrder} WHERE id = ${orderId}`;
-    return;
-  }
-  const existing = getLocalFlowOrderStore().get(orderId);
-  if (existing) {
-    existing.flowToken = flowToken;
-    existing.flowOrder = flowOrder;
-  }
-}
-
-export async function finalizeFlowOrderStatus(
-  orderId: string,
-  paymentStatus: PaymentStatus,
-  flowOrder?: string,
-): Promise<DemoOrder | null> {
-  const nextState: DemoOrder["state"] =
-    paymentStatus === "rejected" || paymentStatus === "annulled" ? "Cancelado" : "Confirmado";
-
+export async function attachFlowDataToOrder(orderId: string, flow: CreateFlowPaymentResult): Promise<void> {
   if (isDatabaseConfigured()) {
     await ensureSchema();
     const sql = getSql();
     await sql`
-      UPDATE orders
-      SET payment_status = ${paymentStatus},
-          state = CASE WHEN state = 'Confirmado' THEN ${nextState} ELSE state END,
-          flow_order = COALESCE(${flowOrder ?? null}, flow_order)
+      UPDATE orders SET flow_token = ${flow.token}, flow_order = ${flow.flowOrder}, payment_environment = ${flow.environment}
       WHERE id = ${orderId}
     `;
-    return getOrderFromDb(orderId);
+    return;
+  }
+  const existing = getLocalFlowOrderStore().get(orderId);
+  if (existing) {
+    existing.flowToken = flow.token;
+    existing.flowOrder = flow.flowOrder;
+    existing.paymentEnvironment = flow.environment;
+  }
+}
+
+export async function cancelUnstartedPayment(orderId: string): Promise<void> {
+  if (isDatabaseConfigured()) {
+    const sql = getSql();
+    await sql`
+      UPDATE orders SET state = 'Cancelado', payment_status = 'annulled'
+      WHERE id = ${orderId} AND flow_token IS NULL AND payment_status = 'pending'
+    `;
+    return;
+  }
+  const order = getLocalFlowOrderStore().get(orderId);
+  if (order && !order.flowToken && order.paymentStatus === "pending") {
+    order.state = "Cancelado";
+    order.paymentStatus = "annulled";
+  }
+}
+
+export async function finalizeFlowOrderStatus(status: FlowPaymentStatus, token: string): Promise<DemoOrder | null> {
+  const { commerceOrder: orderId, flowOrder, amount, environment } = status;
+  const paymentStatus = flowPaymentStatus(status.status);
+  const nextState = paymentStatus === "rejected" || paymentStatus === "annulled" ? "Cancelado" : "Confirmado";
+
+  if (isDatabaseConfigured()) {
+    await ensureSchema();
+    const sql = getSql();
+    const updated = await sql`
+      UPDATE orders
+      SET payment_status = ${paymentStatus},
+          state = CASE WHEN state = 'Confirmado' THEN ${nextState} ELSE state END
+      WHERE id = ${orderId} AND flow_token = ${token} AND flow_order = ${flowOrder}
+        AND subtotal + shipping = ${amount}
+        AND (payment_environment IS NULL OR payment_environment = ${environment})
+        AND (payment_status = 'pending' OR payment_status = ${paymentStatus})
+        AND (state <> 'Cancelado' OR payment_status = ${paymentStatus})
+      RETURNING id
+    `;
+    return updated.length ? getOrderFromDb(orderId) : null;
   }
 
-  const existing = getLocalFlowOrderStore().get(orderId);
-  if (!existing) return null;
-  existing.paymentStatus = paymentStatus;
-  if (existing.state === "Confirmado") existing.state = nextState;
-  if (flowOrder) existing.flowOrder = flowOrder;
-  return existing;
+  const order = getLocalFlowOrderStore().get(orderId);
+  if (!order || order.flowToken !== token || order.flowOrder !== flowOrder
+      || order.subtotal + order.shipping !== amount
+      || (order.paymentEnvironment && order.paymentEnvironment !== environment)) return null;
+  if (order.paymentStatus !== "pending" && order.paymentStatus !== paymentStatus) return null;
+  if (order.state === "Cancelado" && order.paymentStatus !== paymentStatus) return null;
+  order.paymentStatus = paymentStatus;
+  if (order.state === "Confirmado") order.state = nextState;
+  return order;
 }
 
 export async function resetStockOverridesInDb(): Promise<void> {

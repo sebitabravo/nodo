@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS orders (
   state TEXT NOT NULL CHECK (state IN ('Confirmado', 'Preparando', 'Despachado', 'Entregado', 'Cancelado')),
   payment_method TEXT NOT NULL CHECK (payment_method IN ('card', 'transfer')),
   payment_status TEXT NOT NULL DEFAULT 'paid' CHECK (payment_status IN ('pending', 'paid', 'rejected', 'annulled')),
+  payment_environment TEXT CHECK (payment_environment IN ('demo', 'sandbox', 'production')),
   flow_token TEXT,
   flow_order TEXT,
   customer_email TEXT,

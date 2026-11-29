@@ -1,9 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import type { PaymentEnvironment, PaymentStatus } from "./demo-orders";
 
 // Cliente oficial Flow.cl API v1 (Sandbox y Producción) con firma HMAC-SHA256.
 // Documentación oficial: POST /payment/create y GET /payment/getStatus.
-// Si FLOW_API_KEY / FLOW_SECRET_KEY no están configuradas, opera un simulador firmado
-// que recorre el mismo ciclo create -> pasarela -> confirmation -> return.
+// Sin credenciales ni FLOW_ENV, opera un simulador firmado que recorre el mismo ciclo
+// create -> pasarela -> confirmation -> return.
 
 export const FLOW_STATUS = {
   PENDING: 1,
@@ -27,14 +28,24 @@ export function flowStatusLabel(code: FlowStatusCode): string {
   }
 }
 
-export function isFlowConfigured(): boolean {
-  return Boolean(process.env.FLOW_API_KEY?.trim() && process.env.FLOW_SECRET_KEY?.trim());
+export function flowEnvironment(): PaymentEnvironment {
+  const key = process.env.FLOW_API_KEY?.trim();
+  const secret = process.env.FLOW_SECRET_KEY?.trim();
+  const environment = process.env.FLOW_ENV?.trim().toLowerCase();
+  if (!key && !secret && !environment) return "demo";
+  if (!key || !secret || (environment && environment !== "sandbox" && environment !== "production")) {
+    throw new Error("La configuración de Flow está incompleta.");
+  }
+  return environment === "production" ? "production" : "sandbox";
 }
 
 export function getFlowBaseUrl(): string {
-  return process.env.FLOW_ENV?.trim().toLowerCase() === "production"
-    ? "https://www.flow.cl/api"
-    : "https://sandbox.flow.cl/api";
+  return flowEnvironment() === "production" ? "https://www.flow.cl/api" : "https://sandbox.flow.cl/api";
+}
+
+export function flowPaymentStatus(status: FlowStatusCode): PaymentStatus {
+  const statuses = { 1: "pending", 2: "paid", 3: "rejected", 4: "annulled" } as const;
+  return statuses[status];
 }
 
 // Regla oficial Flow.cl: ordenar llaves alfabéticamente, concatenar key+value y firmar HMAC-SHA256 hex.
@@ -57,11 +68,11 @@ export interface CreateFlowPaymentInput {
   urlConfirmation: string;
   urlReturn: string;
   paymentMethod?: "card" | "transfer";
-  origin: string;
 }
 
 export interface CreateFlowPaymentResult {
   mode: "flow" | "demo";
+  environment: PaymentEnvironment;
   token: string;
   flowOrder: string;
   redirectUrl: string;
@@ -69,16 +80,18 @@ export interface CreateFlowPaymentResult {
 
 export interface FlowPaymentStatus {
   mode: "flow" | "demo";
+  environment: PaymentEnvironment;
   flowOrder: string;
   commerceOrder: string;
   status: FlowStatusCode;
   amount: number;
+  currency: string;
   payer: string;
   subject: string;
 }
 
 function demoFlowSecret(): string {
-  return process.env.FLOW_SECRET_KEY?.trim() || process.env.AUTH_SECRET?.trim() || "nodo-flow-demo-secret";
+  return process.env.AUTH_SECRET?.trim() || "nodo-flow-demo-secret";
 }
 
 interface DemoTokenData {
@@ -116,7 +129,8 @@ export function decodeDemoFlowToken(token: string): DemoTokenData | null {
 export async function createFlowPayment(input: CreateFlowPaymentInput): Promise<CreateFlowPaymentResult> {
   const amount = Math.round(input.amount);
 
-  if (!isFlowConfigured()) {
+  const environment = flowEnvironment();
+  if (environment === "demo") {
     const flowOrder = `FLW-${Date.now().toString().slice(-7)}`;
     const token = encodeDemoFlowToken({
       commerceOrder: input.commerceOrder,
@@ -126,8 +140,8 @@ export async function createFlowPayment(input: CreateFlowPaymentInput): Promise<
       subject: input.subject,
       method: input.paymentMethod ?? "card",
     });
-    const redirectUrl = `${input.origin}/checkout/flow?token=${encodeURIComponent(token)}`;
-    return { mode: "demo", token, flowOrder, redirectUrl };
+    const redirectUrl = `/checkout/flow?token=${encodeURIComponent(token)}`;
+    return { mode: "demo", environment, token, flowOrder, redirectUrl };
   }
 
   const apiKey = process.env.FLOW_API_KEY!.trim();
@@ -142,6 +156,7 @@ export async function createFlowPayment(input: CreateFlowPaymentInput): Promise<
     amount,
     email: input.email,
     paymentMethod: input.paymentMethod === "card" ? 1 : 9,
+    timeout: 15 * 60,
     urlConfirmation: input.urlConfirmation,
     urlReturn: input.urlReturn,
   };
@@ -157,21 +172,38 @@ export async function createFlowPayment(input: CreateFlowPaymentInput): Promise<
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: form.toString(),
+    signal: AbortSignal.timeout(10_000),
   });
 
   const data = (await res.json().catch(() => null)) as
-    | { url?: string; token?: string; flowOrder?: number | string; message?: string }
+    | { url?: string; token?: string; flowOrder?: number | string; code?: number | string; message?: string }
     | null;
 
-  if (!res.ok || !data?.url || !data?.token) {
-    throw new Error(data?.message || `Flow respondió HTTP ${res.status} al crear la orden de pago.`);
+  if (!res.ok || !data?.url || !data?.token || !data.flowOrder) {
+    const code = data?.code == null ? "" : `, code ${String(data.code).slice(0, 32)}`;
+    const providerMessage = typeof data?.message === "string"
+      ? data.message
+          .replaceAll(apiKey, "[redacted]")
+          .replaceAll(secretKey, "[redacted]")
+          .replaceAll(input.email, "[email]")
+          .replaceAll(input.commerceOrder, "[order]")
+          .replace(/[\r\n\t]/g, " ")
+          .slice(0, 160)
+      : "";
+    throw new Error(`Flow create rejected (HTTP ${res.status}${code})${providerMessage ? `: ${providerMessage}` : "."}`);
   }
+  const checkoutUrl = new URL(data.url);
+  if (checkoutUrl.protocol !== "https:" || !/(^|\.)flow\.cl$/.test(checkoutUrl.hostname)) {
+    throw new Error("Flow devolvió una URL de pago inválida.");
+  }
+  checkoutUrl.searchParams.set("token", data.token);
 
   return {
     mode: "flow",
+    environment,
     token: data.token,
     flowOrder: String(data.flowOrder ?? ""),
-    redirectUrl: `${data.url}?token=${encodeURIComponent(data.token)}`,
+    redirectUrl: checkoutUrl.href,
   };
 }
 
@@ -184,16 +216,19 @@ export async function getFlowPaymentStatus(
     if (!decoded) return null;
     return {
       mode: "demo",
+      environment: "demo",
       flowOrder: decoded.flowOrder,
       commerceOrder: decoded.commerceOrder,
       status: demoOutcome ?? FLOW_STATUS.PAID,
       amount: decoded.amount,
+      currency: "CLP",
       payer: decoded.payer,
       subject: decoded.subject,
     };
   }
 
-  if (!isFlowConfigured()) return null;
+  const environment = flowEnvironment();
+  if (environment === "demo") return null;
 
   const apiKey = process.env.FLOW_API_KEY!.trim();
   const secretKey = process.env.FLOW_SECRET_KEY!.trim();
@@ -203,29 +238,36 @@ export async function getFlowPaymentStatus(
   const query = new URLSearchParams({ apiKey, token, s });
   const res = await fetch(`${getFlowBaseUrl()}/payment/getStatus?${query.toString()}`, {
     cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
   });
 
+  if (res.status >= 500 || res.status === 429) throw new Error("Flow no está disponible para confirmar el pago.");
   if (!res.ok) return null;
   const data = (await res.json().catch(() => null)) as
     | {
         flowOrder?: number | string;
         commerceOrder?: string;
         status?: number;
-        amount?: number;
+        amount?: number | string;
+        currency?: string;
         payer?: string;
         subject?: string;
       }
     | null;
 
-  if (!data?.commerceOrder || typeof data.status !== "number") return null;
+  const amount = Number(data?.amount);
+  if (!data?.commerceOrder || !data.flowOrder || ![1, 2, 3, 4].includes(Number(data.status))
+      || data.currency !== "CLP" || !Number.isSafeInteger(amount) || amount <= 0) return null;
 
-  const status = ([1, 2, 3, 4].includes(data.status) ? data.status : 1) as FlowStatusCode;
+  const status = Number(data.status) as FlowStatusCode;
   return {
     mode: "flow",
+    environment,
     flowOrder: String(data.flowOrder ?? ""),
     commerceOrder: data.commerceOrder,
     status,
-    amount: Number(data.amount ?? 0),
+    amount,
+    currency: data.currency,
     payer: data.payer ?? "",
     subject: data.subject ?? "",
   };

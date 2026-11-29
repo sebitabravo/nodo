@@ -4,6 +4,7 @@ import styles from "@/components/product/product.module.css";
 import store from "@/components/store/store.module.css";
 import BuyBar from "@/components/product/BuyBar";
 import Gallery from "@/components/product/Gallery";
+import ProductMediaShowcase from "@/components/product/ProductMediaShowcase";
 import AddToCart from "@/components/store/AddToCart";
 import Faq from "@/components/store/Faq";
 import { Suspense } from "react";
@@ -67,9 +68,10 @@ export default function ProductPage() {
       </nav>
 
       <div className={styles.top}>
-        {/* 1. Fotos, video de la prueba y visor 3D (fase 2) */}
+        {/* 1. Fotos, inspección 3D interactiva y video referencial de escritorio */}
         <div className={styles.media}>
           <Gallery images={GALLERY} />
+          <ProductMediaShowcase />
         </div>
         <div className={`${styles.buyColumn} ${store.riseChildren}`}>
           <h1 className={`${styles.beatTitle} heading-3`}>{PRODUCT.title}</h1>

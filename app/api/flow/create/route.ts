@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
-import { createFlowPayment, isFlowConfigured } from "@/lib/flow";
-import { attachFlowDataToOrder, createFlowAwareOrder } from "@/lib/order-service";
+import { attachGuestOrderCookie, getCurrentUser } from "@/lib/auth";
+import { isDatabaseConfigured } from "@/lib/db";
+import { createFlowPayment, flowEnvironment } from "@/lib/flow";
+import { attachFlowDataToOrder, cancelUnstartedPayment, createFlowAwareOrder } from "@/lib/order-service";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Ingresa un correo electrónico válido para Flow." }, { status: 400 });
   }
 
+  let environment;
+  try {
+    environment = flowEnvironment();
+  } catch {
+    return NextResponse.json({ error: "El sistema de pago no está disponible en este momento." }, { status: 503 });
+  }
+
+  const origin = resolveOrigin(request);
+  if (environment !== "demo" && (!process.env.SITE_URL || !origin.startsWith("https://"))) {
+    return NextResponse.json({ error: "El sistema de pago no tiene un sitio de retorno configurado." }, { status: 503 });
+  }
+
   const user = await getCurrentUser();
   const orderResult = await createFlowAwareOrder({
     lines: Array.isArray(raw.lines) ? raw.lines : [],
@@ -46,7 +59,6 @@ export async function POST(request: NextRequest) {
 
   const order = orderResult.order;
   const total = order.subtotal + order.shipping;
-  const origin = resolveOrigin(request);
 
   try {
     const flow = await createFlowPayment({
@@ -57,26 +69,38 @@ export async function POST(request: NextRequest) {
       urlConfirmation: `${origin}/api/flow/confirmation`,
       urlReturn: `${origin}/api/flow/return`,
       paymentMethod: order.paymentMethod,
-      origin,
     });
 
-    await attachFlowDataToOrder(order.id, flow.token, flow.flowOrder);
+    await attachFlowDataToOrder(order.id, flow);
 
-    return NextResponse.json(
+    const response = NextResponse.json(
       {
         mode: flow.mode,
-        configured: isFlowConfigured(),
-        order: { ...order, flowOrder: flow.flowOrder },
+        configured: flow.mode === "flow",
+        environment: flow.environment,
+        order: { ...order, flowOrder: flow.flowOrder, paymentEnvironment: flow.environment },
         token: flow.token,
         flowOrder: flow.flowOrder,
         redirectUrl: flow.redirectUrl,
       },
       { status: 201 },
     );
-  } catch (err) {
+    return user && isDatabaseConfigured() ? response : attachGuestOrderCookie(response, order.id);
+  } catch (error) {
+    const payerEmailRejected = error instanceof Error && /code 1620\b/.test(error.message);
+    if (error instanceof Error && error.message.startsWith("Flow create rejected")) {
+      console.error("[flow:create] Flow API rejected payment creation:", error.message);
+    } else {
+      console.error("[flow:create] payment provider request failed:", error instanceof Error ? error.name : "unknown error");
+    }
+    await cancelUnstartedPayment(order.id).catch(() => console.error("No se pudo liberar el pedido", order.id));
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "No pudimos iniciar el pago con Flow." },
-      { status: 502 },
+      {
+        error: payerEmailRejected
+          ? "Flow Sandbox necesita un correo válido del pagador. Corrige el correo e inténtalo de nuevo."
+          : "No pudimos iniciar el pago con Flow. Intenta de nuevo.",
+      },
+      { status: payerEmailRejected ? 422 : 502 },
     );
   }
 }

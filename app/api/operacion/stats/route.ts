@@ -1,11 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { isAdminRequest } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/db";
 import { demoInventory, lowStockItems, ordersByState, productBreakdown, summarizeOrders } from "@/lib/demo-orders";
 import { getStockOverridesFromDb, listOrdersFromDb } from "@/lib/order-service";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   if (!isDatabaseConfigured()) {
     return NextResponse.json({
       mode: "local",
@@ -15,6 +16,10 @@ export async function GET() {
       lowStock: [],
       inventory: null,
     });
+  }
+
+  if (!(await isAdminRequest(request))) {
+    return NextResponse.json({ error: "Requiere permisos de administrador." }, { status: 403 });
   }
 
   try {

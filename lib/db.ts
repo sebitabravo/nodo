@@ -79,6 +79,7 @@ export async function ensureSchema(): Promise<void> {
           state TEXT NOT NULL CHECK (state IN ('Confirmado', 'Preparando', 'Despachado', 'Entregado', 'Cancelado')),
           payment_method TEXT NOT NULL CHECK (payment_method IN ('card', 'transfer')),
           payment_status TEXT NOT NULL DEFAULT 'paid' CHECK (payment_status IN ('pending', 'paid', 'rejected', 'annulled')),
+          payment_environment TEXT CHECK (payment_environment IN ('demo', 'sandbox', 'production')),
           flow_token TEXT,
           flow_order TEXT,
           customer_email TEXT,
@@ -88,6 +89,8 @@ export async function ensureSchema(): Promise<void> {
       `;
       await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS user_id TEXT REFERENCES users(id) ON DELETE SET NULL`;
       await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'paid'`;
+      await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_environment TEXT
+        CHECK (payment_environment IN ('demo', 'sandbox', 'production'))`;
       await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS flow_token TEXT`;
       await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS flow_order TEXT`;
       await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_email TEXT`;

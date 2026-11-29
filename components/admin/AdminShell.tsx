@@ -62,19 +62,21 @@ export default function AdminShell({
         </header>
 
         <div className={styles.orderActions}>
-          <button
-            type="button"
-            className={`${store.button} button-md`}
-            disabled={demoLoading}
-            onClick={async () => {
-              setDemoLoading(true);
-              await login("admin@nodo.cl", "Admin123!");
-              setDemoLoading(false);
-              router.refresh();
-            }}
-          >
-            {demoLoading ? "Ingresando…" : "Entrar como Administrador demo"}
-          </button>
+          {process.env.NEXT_PUBLIC_NODO_LOCAL_ACCOUNTS === "1" && (
+            <button
+              type="button"
+              className={`${store.button} button-md`}
+              disabled={demoLoading}
+              onClick={async () => {
+                setDemoLoading(true);
+                await login("admin@nodo.cl", "Admin123!");
+                setDemoLoading(false);
+                router.refresh();
+              }}
+            >
+              {demoLoading ? "Ingresando…" : "Entrar como Administrador demo"}
+            </button>
+          )}
           <Link href="/ingresar" className={store.inlineLink}>
             Ir a iniciar sesión
           </Link>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminRequest } from "@/lib/auth";
 import { isSellable } from "@/lib/cart";
 import { isDatabaseConfigured } from "@/lib/db";
 import { demoInventory } from "@/lib/demo-orders";
@@ -33,9 +34,8 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ mode: "local" });
   }
 
-  const adminToken = process.env.ADMIN_TOKEN?.trim();
-  if (adminToken && request.headers.get("x-admin-token") !== adminToken) {
-    return NextResponse.json({ error: "No autorizado para editar inventario." }, { status: 401 });
+  if (!(await isAdminRequest(request))) {
+    return NextResponse.json({ error: "Requiere permisos de administrador." }, { status: 403 });
   }
 
   let body: unknown;

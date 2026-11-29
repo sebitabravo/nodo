@@ -25,14 +25,14 @@ export async function GET() {
       dbConnected: true,
       runtime: "vercel-nextjs-route-handler",
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       {
         ok: false,
         mode: "neon",
         database: "neon-postgres",
         dbConnected: false,
-        error: error instanceof Error ? error.message : "Error de conexión a Neon",
+        error: "Error de conexión a Neon",
       },
       { status: 503 },
     );

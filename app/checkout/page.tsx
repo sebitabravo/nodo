@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { flowEnvironment } from "@/lib/flow";
 import CheckoutFlow from "@/components/checkout/CheckoutFlow";
 
 export const metadata: Metadata = {
@@ -6,6 +7,12 @@ export const metadata: Metadata = {
   description: "Datos de despacho y pago del pedido en NODO.",
 };
 
+export const dynamic = "force-dynamic";
+
 export default function CheckoutPage() {
-  return <CheckoutFlow />;
+  try {
+    return <CheckoutFlow paymentEnvironment={flowEnvironment()} />;
+  } catch {
+    return <CheckoutFlow paymentEnvironment={null} />;
+  }
 }

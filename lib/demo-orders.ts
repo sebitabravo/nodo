@@ -9,7 +9,7 @@ export type OrderState = (typeof ORDER_STATES)[number];
 
 export const PAYMENT_METHODS = [
   { id: "card", label: "Tarjeta de débito o crédito (Flow)" },
-  { id: "transfer", label: "Transferencia bancaria (Flow)" },
+  { id: "transfer", label: "Otros medios de pago en Flow" },
 ] as const;
 
 export type PaymentMethodId = (typeof PAYMENT_METHODS)[number]["id"];
@@ -17,6 +17,8 @@ export type PaymentMethodId = (typeof PAYMENT_METHODS)[number]["id"];
 export function paymentMethodLabel(id?: PaymentMethodId): string {
   return PAYMENT_METHODS.find((m) => m.id === id)?.label ?? PAYMENT_METHODS[0].label;
 }
+
+export type PaymentEnvironment = "demo" | "sandbox" | "production";
 
 export type PaymentStatus = "pending" | "paid" | "rejected" | "annulled";
 
@@ -42,6 +44,7 @@ export interface DemoOrder {
   state: OrderState | "Cancelado";
   paymentMethod?: PaymentMethodId;
   paymentStatus?: PaymentStatus;
+  paymentEnvironment?: PaymentEnvironment;
   flowOrder?: string;
   customerEmail?: string;
   destination?: string;

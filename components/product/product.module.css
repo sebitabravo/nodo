@@ -372,3 +372,285 @@
   padding: 0;
   list-style: none;
 }
+
+/* Módulo de inspección 3D y video de escritorio en ficha del hub */
+.mediaModule {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+  padding: var(--s-4);
+  border: 1px solid var(--n-line);
+  border-radius: var(--r-md);
+  background: var(--n-paper);
+}
+
+.mediaHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.mediaHeader h2,
+.mediaHeader p {
+  margin: 0;
+}
+
+.mediaTabs {
+  display: inline-flex;
+  gap: var(--s-1);
+  padding: 3px;
+  border: 1px solid var(--n-line);
+  border-radius: var(--r-sm);
+  background: var(--p-bg);
+}
+
+.mediaTab {
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: calc(var(--r-sm) - 2px);
+  background: transparent;
+  color: var(--p-ink);
+  font-family: var(--font-text);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mediaTab[aria-selected="true"] {
+  background: var(--p-ink);
+  color: var(--n-paper);
+}
+
+.viewerWrap,
+.videoWrap {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.viewerWrap > p,
+.videoWrap > p {
+  margin: 0;
+}
+
+.stage3d {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 220px;
+  border-radius: var(--r-sm);
+  background: #141618;
+  perspective: 720px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.stage3d:active {
+  cursor: grabbing;
+}
+
+.stageHint {
+  position: absolute;
+  bottom: var(--s-2);
+  left: var(--s-3);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: rgba(244, 242, 238, 0.72);
+  pointer-events: none;
+}
+
+.hubModel {
+  position: relative;
+  width: 224px;
+  height: 28px;
+  transform-style: preserve-3d;
+  transition: transform 220ms var(--ease-out);
+}
+
+.hubFace {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.hubTop {
+  width: 224px;
+  height: 82px;
+  top: -27px;
+  justify-content: space-between;
+  padding: 0 18px;
+  background: #53585e;
+  transform: rotateX(90deg) translateZ(14px);
+}
+
+.hubBottom {
+  width: 224px;
+  height: 82px;
+  top: -27px;
+  background: #2f3338;
+  transform: rotateX(-90deg) translateZ(14px);
+}
+
+.hubFront {
+  width: 224px;
+  height: 28px;
+  gap: 14px;
+  background: #3a3e43;
+  transform: translateZ(41px);
+}
+
+.hubBack {
+  width: 224px;
+  height: 28px;
+  background: #34383d;
+  transform: rotateY(180deg) translateZ(41px);
+}
+
+.hubRight {
+  width: 82px;
+  height: 28px;
+  left: 71px;
+  background: #2c3035;
+  transform: rotateY(90deg) translateZ(112px);
+}
+
+.hubLeft {
+  width: 82px;
+  height: 28px;
+  left: 71px;
+  background: #2c3035;
+  transform: rotateY(-90deg) translateZ(112px);
+}
+
+.hubBrand {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(244, 242, 238, 0.85);
+}
+
+.hubSku {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: rgba(244, 242, 238, 0.65);
+}
+
+.portSlot {
+  display: inline-block;
+  width: 20px;
+  height: 8px;
+  border-radius: 2px;
+  background: #0c0e10;
+  border: 1px solid rgba(244, 242, 238, 0.28);
+}
+
+.portSlot[data-port="pd"],
+.portSlot[data-port="usbc"] {
+  width: 14px;
+  height: 6px;
+  border-radius: 99px;
+}
+
+.portSlot[data-port="usba"] {
+  width: 22px;
+  height: 10px;
+}
+
+.portSlot[data-active],
+.portSlotEth[data-active] {
+  border-color: #6bc2d6;
+  background: #256f82;
+}
+
+.portSlotEth {
+  display: inline-block;
+  width: 22px;
+  height: 16px;
+  border-radius: 2px;
+  background: #0c0e10;
+  border: 1px solid rgba(244, 242, 238, 0.32);
+}
+
+.hubCable {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 99px;
+  background: #141618;
+  border: 2px solid #72777d;
+}
+
+.viewerControls {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.presetRow,
+.portChipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.presetBtn,
+.portChip {
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--n-field-line);
+  border-radius: var(--r-sm);
+  background: var(--p-bg);
+  color: var(--p-ink);
+  font-family: var(--font-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.portChip[aria-pressed="true"] {
+  border-color: var(--p-accent);
+  background: var(--p-accent);
+  color: var(--n-paper);
+}
+
+.portReadout {
+  display: grid;
+  gap: 2px;
+  padding: var(--s-3);
+  border: 1px solid var(--n-line);
+  border-radius: var(--r-sm);
+  background: var(--p-bg);
+}
+
+.portReadout p {
+  margin: 0;
+}
+
+.portReadoutHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.productVideo {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-sm);
+  background: #0b0c0c;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hubModel {
+    transition: none;
+  }
+}
