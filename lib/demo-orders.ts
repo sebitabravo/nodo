@@ -35,6 +35,21 @@ export function paymentStatusLabel(status?: PaymentStatus): string {
   }
 }
 
+export type SupplierDispatchStatus = "pending" | "sent" | "failed" | "manual";
+
+export function supplierStatusLabel(status?: SupplierDispatchStatus): string {
+  switch (status) {
+    case "sent":
+      return "OC enviada al proveedor";
+    case "failed":
+      return "Error al enviar OC";
+    case "manual":
+      return "Envío manual";
+    default:
+      return "Pendiente de envío";
+  }
+}
+
 export interface DemoOrder {
   id: string;
   createdAt: number;
@@ -49,6 +64,10 @@ export interface DemoOrder {
   customerEmail?: string;
   destination?: string;
   notes?: string;
+  supplierStatus?: SupplierDispatchStatus;
+  supplierChannel?: string;
+  supplierRef?: string;
+  supplierDispatchedAt?: number;
 }
 
 export function parseOrders(raw: string): DemoOrder[] {

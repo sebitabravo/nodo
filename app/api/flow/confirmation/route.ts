@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getFlowPaymentStatus, type FlowStatusCode } from "@/lib/flow";
 import { sendOrderConfirmationEmail } from "@/lib/mailer";
 import { finalizeFlowOrderStatus } from "@/lib/order-service";
+import { dispatchOrderToSupplier } from "@/lib/supplier-dispatch";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,10 @@ export async function POST(request: NextRequest) {
     const order = await finalizeFlowOrderStatus(status, token);
     if (!order) return NextResponse.json({ error: "El pago no corresponde a un pedido activo." }, { status: 409 });
     if (status.status === 2) {
-      await sendOrderConfirmationEmail(order, status.payer);
+      await Promise.allSettled([
+        sendOrderConfirmationEmail(order, status.payer),
+        dispatchOrderToSupplier(order),
+      ]);
     }
     return NextResponse.json({
       ok: true,

@@ -91,7 +91,8 @@ export async function listOrdersFromDb(access?: OrderAccess): Promise<DemoOrder[
   await ensureSchema();
   const sql = getSql();
   const orderRows = (await sql`
-    SELECT id, created_at, subtotal, shipping, state, payment_method, payment_status, payment_environment, flow_order, destination, notes
+    SELECT id, created_at, subtotal, shipping, state, payment_method, payment_status, payment_environment, flow_order, customer_email, destination, notes,
+           supplier_status, supplier_channel, supplier_ref, supplier_dispatched_at
     FROM orders
     WHERE ${!access} OR user_id = ${access?.userId ?? null}
        OR (user_id IS NULL AND id = ANY(${access?.guestIds ?? []}::text[]))
@@ -107,8 +108,13 @@ export async function listOrdersFromDb(access?: OrderAccess): Promise<DemoOrder[
     payment_status: PaymentStatus;
     payment_environment: PaymentEnvironment | null;
     flow_order: string | null;
+    customer_email: string | null;
     destination: string | null;
     notes: string | null;
+    supplier_status: DemoOrder["supplierStatus"] | null;
+    supplier_channel: string | null;
+    supplier_ref: string | null;
+    supplier_dispatched_at: string | Date | null;
   }[];
 
   if (orderRows.length === 0) return [];
@@ -143,8 +149,13 @@ export async function listOrdersFromDb(access?: OrderAccess): Promise<DemoOrder[
     paymentStatus: row.payment_status,
     paymentEnvironment: row.payment_environment ?? undefined,
     flowOrder: row.flow_order ?? undefined,
+    customerEmail: row.customer_email ?? undefined,
     destination: row.destination ?? undefined,
     notes: row.notes ?? undefined,
+    supplierStatus: row.supplier_status ?? "pending",
+    supplierChannel: row.supplier_channel ?? undefined,
+    supplierRef: row.supplier_ref ?? undefined,
+    supplierDispatchedAt: row.supplier_dispatched_at ? new Date(row.supplier_dispatched_at).getTime() : undefined,
   }));
 }
 
@@ -152,7 +163,8 @@ export async function getOrderFromDb(orderId: string, access?: OrderAccess): Pro
   await ensureSchema();
   const sql = getSql();
   const rows = (await sql`
-    SELECT id, created_at, subtotal, shipping, state, payment_method, payment_status, payment_environment, flow_order, destination, notes
+    SELECT id, created_at, subtotal, shipping, state, payment_method, payment_status, payment_environment, flow_order, customer_email, destination, notes,
+           supplier_status, supplier_channel, supplier_ref, supplier_dispatched_at
     FROM orders
     WHERE id = ${orderId}
       AND (${!access} OR user_id = ${access?.userId ?? null}
@@ -168,8 +180,13 @@ export async function getOrderFromDb(orderId: string, access?: OrderAccess): Pro
     payment_status: PaymentStatus;
     payment_environment: PaymentEnvironment | null;
     flow_order: string | null;
+    customer_email: string | null;
     destination: string | null;
     notes: string | null;
+    supplier_status: DemoOrder["supplierStatus"] | null;
+    supplier_channel: string | null;
+    supplier_ref: string | null;
+    supplier_dispatched_at: string | Date | null;
   }[];
 
   const row = rows[0];
@@ -193,8 +210,13 @@ export async function getOrderFromDb(orderId: string, access?: OrderAccess): Pro
     paymentStatus: row.payment_status,
     paymentEnvironment: row.payment_environment ?? undefined,
     flowOrder: row.flow_order ?? undefined,
+    customerEmail: row.customer_email ?? undefined,
     destination: row.destination ?? undefined,
     notes: row.notes ?? undefined,
+    supplierStatus: row.supplier_status ?? "pending",
+    supplierChannel: row.supplier_channel ?? undefined,
+    supplierRef: row.supplier_ref ?? undefined,
+    supplierDispatchedAt: row.supplier_dispatched_at ? new Date(row.supplier_dispatched_at).getTime() : undefined,
   };
 }
 

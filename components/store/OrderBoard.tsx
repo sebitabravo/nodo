@@ -23,7 +23,9 @@ import {
   saveStockOverrides,
   stockOverrideSnapshot,
   summarizeOrders,
+  supplierStatusLabel,
   type DemoOrder,
+  type SupplierDispatchStatus,
 } from "@/lib/demo-orders";
 import { Tag, type TagState } from "./ui";
 import styles from "./demo.module.css";
@@ -45,6 +47,29 @@ function stateToTag(state: DemoOrder["state"]): TagState {
   return "spec";
 }
 
+function supplierStatusToTag(status?: SupplierDispatchStatus): TagState {
+  if (status === "sent") return "tested";
+  if (status === "failed") return "limit";
+  if (status === "manual") return "spec";
+  return "pending";
+}
+
+function buildQuickPurchaseOrderText(order: DemoOrder): string {
+  return [
+    `ORDEN DE DESPACHO DROPSHIPPING · ${order.id}`,
+    `Fecha: ${demoOrderDate.format(order.createdAt)}`,
+    ...(order.flowOrder ? [`Pago Flow #: ${order.flowOrder}`] : []),
+    "",
+    "PRODUCTOS:",
+    ...order.items.map((item) => `- ${item.qty} × ${item.title}`),
+    "",
+    `DESTINO: ${order.destination ?? "Confirmar dirección en panel NODO"}`,
+    ...(order.notes ? [`NOTAS: ${order.notes}`] : []),
+    "",
+    "Despachar directo al cliente final sin precios en el paquete (NODO).",
+  ].join("\n");
+}
+
 const FILTER_STATES = ["Todos", ...ORDER_STATES, "Cancelado"] as const;
 
 export default function OrderBoard({ manage, embedded = false }: { manage: boolean; embedded?: boolean }) {
@@ -56,6 +81,8 @@ export default function OrderBoard({ manage, embedded = false }: { manage: boole
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<(typeof FILTER_STATES)[number]>("Todos");
   const [error, setError] = useState<string | null>(null);
+  const [dispatchNotice, setDispatchNotice] = useState<string | null>(null);
+  const [dispatchingId, setDispatchingId] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/orders")
@@ -459,6 +486,16 @@ export default function OrderBoard({ manage, embedded = false }: { manage: boole
                   <p className={`${store.muted} caption-2`}>Instrucciones: {order.notes}</p>
                 )}
 
+                {manage && order.state !== "Cancelado" && (
+                  <p className={`${styles.orderDate} caption-2`}>
+                    <Tag state={supplierStatusToTag(order.supplierStatus)}>
+                      {supplierStatusLabel(order.supplierStatus)}
+                    </Tag>
+                    {order.supplierChannel ? ` · Canal: ${order.supplierChannel}` : ""}
+                    {order.supplierRef ? ` · ${order.supplierRef}` : ""}
+                  </p>
+                )}
+
                 <p className={`${styles.orderTotals} body-5`}>
                   <span className={store.muted}>Despacho estimado {formatCLP(order.shipping)}</span>
                   <strong className={store.amount}>Total {formatCLP(order.subtotal + order.shipping)}</strong>
@@ -468,6 +505,29 @@ export default function OrderBoard({ manage, embedded = false }: { manage: boole
                   <Link href={`/pedidos/${encodeURIComponent(order.id)}`} className={store.inlineLink}>
                     Ver comprobante
                   </Link>
+                  {manage && order.state !== "Cancelado" && backendMode === "neon" && (
+                    <button
+                      type="button"
+                      className={store.textAction}
+                      disabled={dispatchingId === order.id}
+                      onClick={() => dispatchToSupplier(order.id)}
+                    >
+                      {dispatchingId === order.id
+                        ? "Enviando OC..."
+                        : order.supplierStatus === "sent"
+                          ? "Reenviar OC al proveedor"
+                          : "Enviar OC al proveedor"}
+                    </button>
+                  )}
+                  {manage && order.state !== "Cancelado" && (
+                    <button
+                      type="button"
+                      className={store.textAction}
+                      onClick={() => copyPurchaseOrder(order)}
+                    >
+                      Copiar OC
+                    </button>
+                  )}
                   {manage && next && (
                     <button
                       type="button"
@@ -492,8 +552,54 @@ export default function OrderBoard({ manage, embedded = false }: { manage: boole
           })}
         </ul>
       )}
+      {dispatchNotice && (
+        <p role="status" className="body-6">
+          {dispatchNotice}
+        </p>
+      )}
     </section>
   );
+
+  async function dispatchToSupplier(orderId: string) {
+    setDispatchingId(orderId);
+    setError(null);
+    setDispatchNotice(null);
+    try {
+      const res = await fetch("/api/admin/supplier", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId, action: "dispatch" }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setError(data?.error ?? "No pudimos enviar la orden al proveedor.");
+        return;
+      }
+      if (data?.order) {
+        setRemoteOrders((prev) => prev.map((o) => (o.id === orderId ? data.order : o)));
+      }
+      if (data?.status === "sent") {
+        setDispatchNotice(`OC de ${orderId} enviada al proveedor (${data.channel}).`);
+      } else if (data?.status === "manual") {
+        setDispatchNotice(`Sin correo/webhook automático configurado para ${orderId}; usa "Copiar OC" o configura tu proveedor arriba.`);
+      } else {
+        setError(data?.error ?? "Falló el envío al proveedor.");
+      }
+    } catch {
+      setError("Error de red al despachar al proveedor.");
+    } finally {
+      setDispatchingId(null);
+    }
+  }
+
+  async function copyPurchaseOrder(order: DemoOrder) {
+    try {
+      await navigator.clipboard.writeText(buildQuickPurchaseOrderText(order));
+      setDispatchNotice(`Orden de compra ${order.id} copiada al portapapeles.`);
+    } catch {
+      setError("No se pudo copiar al portapapeles.");
+    }
+  }
 
   async function update(id: string, state: DemoOrder["state"]) {
     if (backendMode === "neon") {

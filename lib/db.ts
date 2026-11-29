@@ -94,6 +94,26 @@ export async function ensureSchema(): Promise<void> {
       await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS flow_token TEXT`;
       await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS flow_order TEXT`;
       await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_email TEXT`;
+      await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS supplier_status TEXT NOT NULL DEFAULT 'pending'`;
+      await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS supplier_channel TEXT`;
+      await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS supplier_ref TEXT`;
+      await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS supplier_dispatched_at TIMESTAMPTZ`;
+
+      await sql`
+        CREATE TABLE IF NOT EXISTS supplier_config (
+          id TEXT PRIMARY KEY,
+          supplier_name TEXT NOT NULL DEFAULT 'Proveedor nacional Chile',
+          supplier_email TEXT NOT NULL DEFAULT '',
+          supplier_webhook_url TEXT NOT NULL DEFAULT '',
+          auto_dispatch BOOLEAN NOT NULL DEFAULT true,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        )
+      `;
+      await sql`
+        INSERT INTO supplier_config (id, supplier_name, supplier_email, supplier_webhook_url, auto_dispatch)
+        VALUES ('default', 'Proveedor nacional Chile', '', '', true)
+        ON CONFLICT (id) DO NOTHING
+      `;
 
       await sql`
         CREATE TABLE IF NOT EXISTS order_items (
