@@ -91,7 +91,7 @@ export default function CheckoutFlow({ paymentEnvironment }: { paymentEnvironmen
   const { lines, subtotal, count, ready, setOpen, setQty, remove } = useCart();
   const savedAddresses = parseAddresses(useSyncExternalStore(subscribeAddresses, addressSnapshot, () => "[]"));
   const [form, setForm] = useState<CheckoutForm>(EMPTY_FORM);
-  const [entryMode, setEntryMode] = useState<"choose" | "demo" | "manual">(isProdFlow ? "manual" : "choose");
+  const [entryMode, setEntryMode] = useState<"choose" | "demo" | "manual">("manual");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>("card");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<CheckoutErrors>({});
@@ -263,7 +263,7 @@ export default function CheckoutFlow({ paymentEnvironment }: { paymentEnvironmen
   }
 
   const errorList = FIELD_ORDER.filter((field) => errors[field]);
-  const stepTwoActive = entryMode !== "choose";
+  const stepTwoActive = entryMode === "demo";
 
   return (
     <main id="contenido" className={store.wrap}>
@@ -275,8 +275,12 @@ export default function CheckoutFlow({ paymentEnvironment }: { paymentEnvironmen
         <span aria-current="page">Finalizar compra</span>
       </nav>
 
-      <h1 className={`${styles.title} heading-3`}>Finalizar compra</h1>
-      <p className="body-5">Ingresa datos de entrega o usa los datos de prueba para recorrer la compra.</p>
+      <h1 className={`${styles.title} heading-2`}>Finalizar compra</h1>
+      <p className={`${store.muted} body-3`}>
+        {isProdFlow
+          ? "Completa tus datos de entrega y boleta para continuar al pago seguro con Flow."
+          : "Completa tus datos de entrega para continuar al pago con Flow."}
+      </p>
 
       <ol className={`${styles.stepper} caption-2`} aria-label="Pasos de compra">
         <li data-state={stepTwoActive ? "done" : "current"}>1. Entrega</li>

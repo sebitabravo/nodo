@@ -4,7 +4,7 @@ import store from "@/components/store/store.module.css";
 
 export const metadata: Metadata = {
   title: "Gestión de pedidos",
-  description: "Panel local de operación para avanzar estados de pedidos y controlar inventario de demostración en NODO.",
+  description: "Panel de operación para avanzar estados de pedidos y controlar el inventario disponible en NODO.",
 };
 
 export default function OperationsPage() {

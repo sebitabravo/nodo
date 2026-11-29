@@ -186,10 +186,8 @@ export default function OrderBoard({ manage, embedded = false }: { manage: boole
               {manage
                 ? backendMode === "neon"
                   ? "Avanza el estado de los pedidos, controla el stock y exporta el historial sincronizado con Neon."
-                  : "Avanza el estado de los pedidos simulados, controla el stock de demostración y exporta el historial. Los datos se guardan solo en este navegador."
-                : backendMode === "neon"
-                  ? "Consulta el progreso y comprobante de tus pedidos registrados."
-                  : "Consulta el progreso y detalle de tus pedidos de prueba guardados en este navegador."}
+                  : "Avanza el estado de los pedidos, controla el stock disponible y exporta el historial."
+                : "Consulta el progreso y comprobante de tus pedidos registrados."}
             </p>
           </header>
         </>
@@ -209,9 +207,6 @@ export default function OrderBoard({ manage, embedded = false }: { manage: boole
           </>
         ) : (
           <>
-            <Link href="/operacion" className={store.inlineLink}>
-              Gestionar pedidos (operación)
-            </Link>
             <Link href="/direcciones" className={store.inlineLink}>
               Mis direcciones
             </Link>
@@ -250,7 +245,7 @@ export default function OrderBoard({ manage, embedded = false }: { manage: boole
         <section className={styles.inventoryBox} aria-labelledby="inventory-title">
           <div className={styles.orderHead}>
             <h2 id="inventory-title" className="heading-6">
-              Inventario de demostración
+              Inventario disponible
             </h2>
             {Object.keys(overrides).length > 0 && (
               <button type="button" className={store.textAction} onClick={resetStock}>
@@ -388,9 +383,9 @@ export default function OrderBoard({ manage, embedded = false }: { manage: boole
 
       {orders.length === 0 ? (
         <div className={styles.emptyBox}>
-          <p className="body-3">Todavía no hay pedidos registrados en este navegador.</p>
+          <p className="body-3">Todavía no tienes pedidos registrados.</p>
           <p className="body-6">
-            Revisa si el hub funciona con tu Mac, agrégalo al carro y completa una compra de prueba para verla aquí.
+            Revisa si el hub funciona con tu Mac, agrégalo al carro y completa tu compra para seguirla desde aquí.
           </p>
           <div className={styles.orderActions}>
             <Link href={PRODUCT.path} className={`${store.button} button-md`}>

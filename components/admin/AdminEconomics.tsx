@@ -72,7 +72,7 @@ export default function AdminEconomics() {
   return (
     <AdminShell
       title="Economía, Caja y Compuertas G1–G4"
-      description="Libro de contribución por pedido, guardia de caja (abono Flow al 3° día hábil) y metas del piloto de 45 días según el Informe Evaluación 3."
+      description="Libro de contribución por pedido, guardia de caja (abono Flow al 3° día hábil) y metas operativas."
     >
       <div className={styles.addressLayout}>
         <section className={styles.addressForm} aria-labelledby="sim-title">

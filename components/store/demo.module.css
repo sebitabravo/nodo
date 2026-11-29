@@ -98,8 +98,9 @@
   flex: none;
   width: 56px;
   height: 56px;
-  padding: 4px;
-  border-radius: var(--r-sm);
+  padding: 5px;
+  border: 1px solid var(--n-line);
+  border-radius: var(--r-btn);
   background: var(--n-paper);
   object-fit: contain;
 }

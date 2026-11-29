@@ -47,8 +47,9 @@ export default function ShippingPage() {
             precio del producto ni prometemos un plazo universal.
           </p>
           <p className="body-3">
-            En esta demostración se muestra una tarifa estimada de referencia de {formatCLP(PLAN.shippingReference)} en
-            el carro y el resumen de compra.
+            La tarifa de despacho se calcula automáticamente según tu región al elegir dirección en el checkout: desde{" "}
+            {formatCLP(PLAN.shippingReference)} en La Araucanía, $4.990 en zona centro y sur, y $6.990 en zonas
+            extremas.
           </p>
         </section>
 
