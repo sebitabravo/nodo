@@ -463,7 +463,8 @@
 .stageHint {
   position: absolute;
   bottom: var(--s-2);
-  left: var(--s-3);
+  left: var(--s-2);
+  max-width: calc(100% - 120px);
   margin: 0;
   padding: 4px 8px;
   border-radius: var(--r-tag);

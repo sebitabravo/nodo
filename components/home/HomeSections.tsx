@@ -119,7 +119,7 @@ export function Close() {
         </h2>
         <div className={styles.closeActions}>
           <AddToCart />
-          <Link className={store.inlineLink} href="#hero">
+          <Link className={store.inlineLink} href="#compatibilidad">
             Revisar mi Mac primero
           </Link>
         </div>

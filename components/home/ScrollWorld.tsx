@@ -327,25 +327,23 @@ export default function ScrollWorld() {
               <span aria-hidden="true" className={styles.indexDot} />
               <span>{STOPS[0].label}</span>
             </p>
-            <p className={styles.eyebrow}>NODO · Accesorios para Mac en Chile</p>
-            <h1 className={styles.heroHeadline}>Conecta tu escritorio al Mac</h1>
+            <p className={styles.heroWordmark} aria-label="NODO">
+              NODO
+            </p>
+            <p className={styles.eyebrow}>Hub USB-C 6 en 1 · TP-Link UH6120C</p>
+            <h1 className={styles.heroHeadline}>Accesorios para Mac</h1>
             <p className={`${styles.stopCopy} body-3`}>
-              El hub {PRODUCT.brand} {PRODUCT.model} con compatibilidad revisada modelo por modelo, precio único con IVA
-              y pago con Flow.
+              HDMI 4K, Ethernet Gigabit y carga PD de hasta 100 W. Consulta el límite de tu modelo y la fuente de cada
+              dato.
             </p>
             <div className={styles.stopActions}>
               <Link href={PRODUCT.path} className={`${styles.primaryCta} button-md`}>
                 Ver el hub · {formatCLP(PRODUCT.price)}
               </Link>
-              <a href="#hero" className={`${styles.ghostCta} button-md`}>
-                ¿Funciona con mi Mac?
+              <a href="#compatibilidad" className={`${styles.ghostCta} button-md`}>
+                Comprobar mi Mac
               </a>
             </div>
-            <ul className={styles.pillRow} aria-label="Especificaciones principales">
-              <li className={styles.pill}>HDMI 4K 60 Hz</li>
-              <li className={styles.pill}>Ethernet 1 Gbps</li>
-              <li className={styles.pill}>Carga PD 100 W</li>
-            </ul>
           </div>
         </article>
 

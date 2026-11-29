@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Gallery from "@/components/product/Gallery";
+import ProductMediaShowcase from "@/components/product/ProductMediaShowcase";
 import AddToCart from "@/components/store/AddToCart";
 import styles from "@/components/store/demo.module.css";
 import store from "@/components/store/store.module.css";
@@ -121,6 +122,9 @@ export default async function AccessoryPage({ params }: { params: Promise<{ slug
         <div className={styles.accessoryLayout}>
           <div className={styles.accessoryGallery}>
             <Gallery images={product.images} />
+            {(product.id === "soporte-aluminio" || product.id === "cable-hdmi") && (
+              <ProductMediaShowcase productId={product.id} />
+            )}
           </div>
 
           <div className={styles.accessoryInfo}>

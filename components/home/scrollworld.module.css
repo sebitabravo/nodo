@@ -324,6 +324,9 @@
 .stop[data-current="true"] .stopBody > :nth-child(5) {
   transition-delay: 200ms;
 }
+.stop[data-current="true"] .stopBody > :nth-child(6) {
+  transition-delay: 250ms;
+}
 
 .stop[data-current="false"] .stopBody:not(:focus-within) {
   pointer-events: none;
@@ -357,13 +360,23 @@
 }
 
 .heroHeadline {
-  font-family: var(--font-display);
-  font-size: clamp(2.1rem, 5.2vw, 3.85rem);
-  font-weight: 500;
-  line-height: 1.06;
-  letter-spacing: -0.025em;
+  max-width: 10ch;
   color: var(--n-paper);
-  max-width: 14ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 5.5vw, 5rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.heroWordmark {
+  color: var(--n-paper);
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 12vw, 10rem);
+  font-weight: 500;
+  line-height: 0.78;
+  letter-spacing: -0.095em;
 }
 
 .stopHeadline {
