@@ -13,11 +13,14 @@ export function GET(request: NextRequest) {
     return `${product.title} ${product.category} ${product.summary}`.toLocaleLowerCase("es-CL").includes(q);
   });
 
-  return NextResponse.json({
-    currency: "CLP",
-    vatIncluded: true,
-    consulted: CONSULTED,
-    count: products.length,
-    products,
-  });
+  return NextResponse.json(
+    {
+      currency: "CLP",
+      vatIncluded: true,
+      consulted: CONSULTED,
+      count: products.length,
+      products,
+    },
+    { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" } },
+  );
 }

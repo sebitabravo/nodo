@@ -3,6 +3,7 @@ import { attachGuestOrderCookie, getCurrentUser } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/db";
 import { createFlowPayment, flowEnvironment } from "@/lib/flow";
 import { attachFlowDataToOrder, cancelUnstartedPayment, createFlowAwareOrder } from "@/lib/order-service";
+import { checkRateLimit, clientIpFromRequest } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,14 @@ function resolveOrigin(request: NextRequest): string {
 }
 
 export async function POST(request: NextRequest) {
+  const limit = checkRateLimit(`flow:create:${clientIpFromRequest(request)}`, 12, 10 * 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Demasiados intentos de pago seguidos. Espera unos minutos e inténtalo de nuevo." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

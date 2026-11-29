@@ -126,6 +126,7 @@ export async function ensureSchema(): Promise<void> {
         )
       `;
       await sql`CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at DESC)`;
+      await sql`CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders (user_id, created_at DESC)`;
       await sql`CREATE INDEX IF NOT EXISTS idx_orders_flow_token ON orders (flow_token)`;
       await sql`CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items (order_id)`;
 

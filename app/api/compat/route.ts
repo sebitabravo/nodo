@@ -14,11 +14,14 @@ export function GET(request: NextRequest) {
     if (!row) {
       return NextResponse.json({ error: "Modelo de Mac no encontrado" }, { status: 404 });
     }
-    return NextResponse.json({
-      product: PRODUCT.id,
-      consulted: CONSULTED,
-      mac: { ...row, verdict: verdictFor(row) },
-    });
+    return NextResponse.json(
+      {
+        product: PRODUCT.id,
+        consulted: CONSULTED,
+        mac: { ...row, verdict: verdictFor(row) },
+      },
+      { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" } },
+    );
   }
 
   const rows = (q ? COMPAT_ROWS.filter((row) => matchesQuery(rowLabel(row), q)) : COMPAT_ROWS).map((row) => ({
@@ -26,10 +29,13 @@ export function GET(request: NextRequest) {
     verdict: verdictFor(row),
   }));
 
-  return NextResponse.json({
-    product: PRODUCT.id,
-    consulted: CONSULTED,
-    count: rows.length,
-    models: rows,
-  });
+  return NextResponse.json(
+    {
+      product: PRODUCT.id,
+      consulted: CONSULTED,
+      count: rows.length,
+      models: rows,
+    },
+    { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" } },
+  );
 }

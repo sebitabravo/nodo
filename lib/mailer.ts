@@ -32,6 +32,7 @@ export async function sendOrderConfirmationEmail(order: DemoOrder, recipientEmai
     items: order.items,
     subtotal: order.subtotal,
     shipping: order.shipping,
+    mode: "live",
     customer: {
       name: "Cliente NODO",
       email: to,

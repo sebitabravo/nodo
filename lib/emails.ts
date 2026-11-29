@@ -13,6 +13,7 @@ export interface OrderEmailInput {
   shipping: number;
   subtotal: number;
   customer: CheckoutForm;
+  mode?: "demo" | "live";
 }
 
 export interface EmailTemplate {
@@ -22,7 +23,8 @@ export interface EmailTemplate {
 }
 
 export function buildOrderConfirmationEmail(input: OrderEmailInput): EmailTemplate {
-  const { orderId, dateLabel, items, shipping, subtotal, customer } = input;
+  const { orderId, dateLabel, items, shipping, subtotal, customer, mode = "demo" } = input;
+  const isLive = mode === "live";
   const address = [customer.street, customer.unit, customer.comuna, customer.region]
     .map((part) => part.trim())
     .filter(Boolean)
@@ -31,14 +33,18 @@ export function buildOrderConfirmationEmail(input: OrderEmailInput): EmailTempla
   const lines = [
     `Hola ${customer.name.trim() || "cliente"},`,
     "",
-    `Ejemplo de confirmación del pedido simulado ${orderId} del ${dateLabel}. Modelo de copia íntegra del contrato. Esta vista previa no se envía ni genera cobro.`,
+    isLive
+      ? `Confirmación de compra del pedido ${orderId} del ${dateLabel}. Este correo incluye la copia íntegra del contrato de tu compra en NODO.`
+      : `Ejemplo de confirmación del pedido simulado ${orderId} del ${dateLabel}. Modelo de copia íntegra del contrato. Esta vista previa no se envía ni genera cobro.`,
     "",
     "1. DETALLE DEL PEDIDO",
     ...items.map((item) => `- ${item.qty} × ${item.title} a ${formatCLP(item.price)} por unidad`),
     `- Subtotal productos: ${formatCLP(subtotal)} (IVA incluido)`,
     `- Despacho estimado: ${formatCLP(shipping)}`,
     `- Total: ${formatCLP(subtotal + shipping)}`,
-    "- Medio de pago previsto: Flow (NODO nunca ve ni guarda los datos de tu tarjeta). Esta demostración no genera cobro ni boleta.",
+    isLive
+      ? "- Medio de pago: Flow (NODO nunca ve ni guarda los datos de tu tarjeta)."
+      : "- Medio de pago previsto: Flow (NODO nunca ve ni guarda los datos de tu tarjeta). Esta demostración no genera cobro ni boleta.",
     "",
     "2. DESPACHO",
     ...(address ? [`- Dirección de entrega: ${address}`] : []),

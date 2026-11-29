@@ -32,6 +32,19 @@ describe("email templates", () => {
     expect(email.body).toContain("Total: $38.990");
     expect(email.body).toContain("no genera cobro ni boleta");
     expect(email.body).not.toContain("TP-Link (2 años");
+
+    const liveEmail = buildOrderConfirmationEmail({
+      orderId: "NODO-LIVE1",
+      dateLabel: "29 nov 2026",
+      items: [{ title: "Hub", qty: 1, price: 34990 }],
+      shipping: 4000,
+      subtotal: 34990,
+      mode: "live",
+      customer: { ...EMPTY_FORM, name: "Camila Riquelme", email: "camila@correo.cl" },
+    });
+    expect(liveEmail.body).toContain("Confirmación de compra del pedido NODO-LIVE1");
+    expect(liveEmail.body).not.toContain("pedido simulado");
+    expect(liveEmail.body).not.toContain("no genera cobro");
   });
 
   it("never fabricates tracking numbers or courier names in dispatch email", () => {

@@ -12,7 +12,7 @@ importers:
         specifier: 1.9.0
         version: 1.9.0(@types/react@19.2.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@neondatabase/serverless':
-        specifier: ^1.2.2
+        specifier: 1.2.2
         version: 1.2.2
       next:
         specifier: 16.4.6
@@ -24,7 +24,7 @@ importers:
         specifier: 19.2.0
         version: 19.2.0(react@19.2.0)
       three:
-        specifier: ^0.187.0
+        specifier: 0.187.0
         version: 0.187.0
     devDependencies:
       '@types/node':
@@ -37,7 +37,7 @@ importers:
         specifier: 19.2.0
         version: 19.2.0(@types/react@19.2.0)
       '@types/three':
-        specifier: ^0.187.0
+        specifier: 0.187.0
         version: 0.187.0
       typescript:
         specifier: 5.9.3
