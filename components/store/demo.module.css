@@ -41,9 +41,14 @@
   font-weight: 500;
   cursor: pointer;
   transition:
+    transform var(--dur-press) var(--ease-out),
     border-color var(--dur-ui) var(--ease-out),
     background-color var(--dur-ui) var(--ease-out),
     color var(--dur-ui) var(--ease-out);
+}
+
+.categoryChip:active {
+  transform: scale(0.97);
 }
 
 .categoryChip[data-active] {
@@ -395,6 +400,7 @@
   margin: 0;
   color: var(--p-muted);
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .orderItems {
@@ -654,12 +660,19 @@
   width: var(--tap-min);
   height: var(--tap-min);
   border: 1px solid var(--n-field-line);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
   background: var(--p-bg);
   color: var(--p-ink);
   font-family: var(--font-mono);
   font-size: 1rem;
   cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-ui) var(--ease-out);
+}
+
+.stockBtn:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 .stockBtn:disabled {
