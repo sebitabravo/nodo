@@ -1,0 +1,40 @@
+/*
+ * Named text styles on a consistent type scale with NODO's faces:
+ * headings in Sora, everything else in Figtree.
+ */
+.heading-1 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 2.25rem; line-height: 2.5rem; letter-spacing: -0.03em; }
+.heading-2 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.875rem; line-height: 2.25rem; letter-spacing: -0.03em; }
+.heading-3 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.875rem; line-height: 2.25rem; letter-spacing: -0.025em; }
+.heading-4 { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.02em; }
+.heading-5 { font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.02em; }
+.heading-6 { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; line-height: 1.75rem; letter-spacing: -0.01em; }
+
+@media (min-width: 768px) {
+  .heading-1 { font-size: 3.75rem; line-height: 1; }
+  .heading-2 { font-size: 3rem; line-height: 1; }
+  .heading-3 { font-size: 2.25rem; line-height: 2.5rem; }
+  .heading-4 { font-size: 1.875rem; line-height: 2.25rem; }
+}
+
+.title-1 { font-family: var(--font-text); font-weight: 500; font-size: 1.25rem; line-height: 1.75rem; }
+.title-2 { font-family: var(--font-text); font-weight: 500; font-size: 1.125rem; line-height: 1.75rem; }
+.title-3 { font-family: var(--font-text); font-weight: 500; font-size: 1rem; line-height: 1.5rem; }
+.title-4 { font-family: var(--font-text); font-weight: 500; font-size: 0.875rem; line-height: 1.25rem; }
+
+.body-1 { font-family: var(--font-text); font-weight: 600; font-size: 1rem; line-height: 1.5rem; }
+.body-2 { font-family: var(--font-text); font-weight: 500; font-size: 1rem; line-height: 1.5rem; }
+.body-3 { font-family: var(--font-text); font-weight: 400; font-size: 1rem; line-height: 1.5rem; }
+.body-4 { font-family: var(--font-text); font-weight: 600; font-size: 0.875rem; line-height: 1.25rem; }
+.body-5 { font-family: var(--font-text); font-weight: 500; font-size: 0.875rem; line-height: 1.25rem; }
+.body-6 { font-family: var(--font-text); font-weight: 400; font-size: 0.875rem; line-height: 1.25rem; }
+
+.button-md { font-family: var(--font-text); font-weight: 600; font-size: 1rem; line-height: 1.5rem; }
+
+.caption-1 { font-family: var(--font-text); font-weight: 500; font-size: 0.875rem; line-height: 1.25rem; }
+.caption-2 { font-family: var(--font-text); font-weight: 400; font-size: 0.875rem; line-height: 1.25rem; }
+.caption-3 { font-family: var(--font-text); font-weight: 600; font-size: 0.75rem; line-height: 1rem; }
+.caption-4 { font-family: var(--font-text); font-weight: 500; font-size: 0.75rem; line-height: 1rem; }
+.caption-5 { font-family: var(--font-text); font-weight: 400; font-size: 0.75rem; line-height: 1rem; }
+
+.heading-1, .heading-2, .heading-3, .heading-4, .heading-5, .heading-6 { text-wrap: balance; margin: 0; }
+.body-3, .body-6, .caption-2 { text-wrap: pretty; }

@@ -1,0 +1,710 @@
+/* Piezas compartidas de la tienda: layout, etiquetas, compra, selector, encabezado y pie. */
+.wrap {
+  width: 100%;
+  max-width: calc(var(--wrap) + 2 * var(--edge));
+  margin: 0 auto;
+  /* En horizontal el notch y las esquinas redondeadas quedan fuera del contenido. */
+  padding-left: max(var(--edge), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--edge), env(safe-area-inset-right, 0px));
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--tap-min);
+  margin-top: var(--s-2);
+  color: var(--p-muted);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.section {
+  padding-block: var(--s-9);
+  border-top: 1px solid var(--n-line);
+}
+
+.sectionLead {
+  max-width: 62ch;
+  margin: var(--s-4) 0 0;
+}
+
+.muted {
+  color: var(--p-muted);
+}
+
+/* multiply funde el fondo blanco de las fotos de referencia con la superficie de debajo. */
+.photo {
+  mix-blend-mode: multiply;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: var(--label-tracking);
+  text-decoration: none;
+}
+
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  color: var(--n-accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.source {
+  color: var(--p-muted);
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  text-decoration-color: var(--n-line);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .source:hover {
+    color: var(--p-ink);
+  }
+}
+
+.fieldValue {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* Botón con apariencia de link, como acción propia (no dentro de un párrafo). */
+.textAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--n-accent-text);
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.textAction:active,
+.textButton:active {
+  opacity: 0.6;
+}
+
+.iconButton {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--p-ink);
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .iconButton:hover {
+    background: var(--p-surface);
+  }
+}
+
+.iconButton:active {
+  transform: scale(0.97);
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.totals {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding-block: var(--s-3);
+  border-block: 1px solid var(--n-line);
+}
+
+.totals div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.totals dd {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+}
+
+.grand {
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--n-line);
+}
+
+/* Etiqueta de prueba */
+.tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: var(--r-tag);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.tag[data-state="tested"] {
+  background: var(--n-tested-bg);
+  color: var(--n-tested-ink);
+}
+
+.tag[data-state="spec"] {
+  background: var(--n-spec-bg);
+  color: var(--n-spec-ink);
+}
+
+.tag[data-state="limit"] {
+  background: var(--n-limit-bg);
+  color: var(--n-limit-ink);
+}
+
+.tag[data-state="pending"] {
+  background: var(--n-pending-bg);
+  color: var(--n-pending-ink);
+}
+
+.tagIcon {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Movimiento compartido (DESIGN.md, sección 8). Bajo movimiento reducido todo queda en su estado final. */
+
+/* El encaje: fade in + translate desde la izquierda. Es el lead de la home y de la ficha. */
+@keyframes encaje {
+  from {
+    opacity: 0;
+    transform: translateX(var(--enter-x));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes print {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.encaje {
+  animation: encaje var(--dur-hero) var(--ease-out) both;
+}
+
+/* Reveal con clip-path: la etiqueta se imprime de izquierda a derecha. En el héroe se solapa con el encaje. */
+.print,
+.reveal {
+  animation: print var(--reveal-dur, var(--dur-ui)) var(--ease-out) var(--reveal-delay, 0ms) both;
+}
+
+.print {
+  --reveal-delay: var(--print-delay);
+}
+
+/* Fade in corto para un dato que se reemplaza en el mismo lugar. */
+.fadeIn {
+  animation: fade 150ms var(--ease-out) both;
+}
+
+/* Fade in + translate corto. Cada stagger reparte su delay con --rise-delay. */
+.rise,
+.riseChildren > * {
+  animation: rise var(--dur-rise) var(--ease-out) var(--rise-delay, 0ms) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .encaje,
+  .print,
+  .reveal,
+  .fadeIn,
+  .rise,
+  .riseChildren > * {
+    animation: none;
+  }
+}
+
+/* Precio y compra */
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  margin: var(--s-5) 0 var(--s-4);
+}
+
+.priceValue {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 500;
+  line-height: 2.25rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.priceNote {
+  color: var(--p-muted);
+  font-size: var(--fs-small);
+}
+
+.buy {
+  margin: 0;
+}
+
+.buyRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.favButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--tap-min);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--n-field-line);
+  border-radius: var(--r-btn);
+  background: transparent;
+  color: var(--p-ink);
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-ui) var(--ease-out),
+    border-color var(--dur-ui) var(--ease-out);
+}
+
+.favButton[data-saved] {
+  border-color: var(--p-accent);
+  background: var(--n-spec-bg);
+  color: var(--n-accent-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .favButton:hover {
+    background: var(--p-surface);
+  }
+
+  .favButton[data-saved]:hover {
+    background: var(--n-spec-bg);
+  }
+}
+
+.favButton:active {
+  transform: scale(0.97);
+}
+
+.button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-h);
+  padding: var(--s-2) var(--s-5);
+  border: 0;
+  border-radius: var(--r-btn);
+  background: var(--p-action);
+  color: var(--p-action-ink);
+  cursor: pointer;
+  /* También se usa en links: sin el menú de compartir al mantener presionado. */
+  -webkit-touch-callout: none;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-ui) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--n-accent-text);
+  }
+}
+
+/* Un solo tipo de respuesta al tocar: el botón se escala y no se atenúa aunque sea un link. */
+.button:active {
+  opacity: 1;
+  transform: scale(0.97);
+}
+
+.button[data-done] {
+  background: var(--n-accent-text);
+}
+
+.button[data-tone="secondary"] {
+  background: transparent;
+  color: var(--p-ink);
+  box-shadow: inset 0 0 0 1px var(--p-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button[data-tone="secondary"]:hover {
+    background: var(--p-surface);
+  }
+}
+
+.button[aria-disabled="true"] {
+  background: transparent;
+  color: var(--p-muted);
+  box-shadow: inset 0 0 0 1px var(--n-line);
+  cursor: not-allowed;
+}
+
+.button[aria-disabled="true"]:active {
+  transform: none;
+}
+
+/* Crossfade con blur entre las dos etiquetas del botón. Comparten celda, así el ancho no salta,
+   y al ser transiciones un segundo clic retoma desde el valor actual en vez de reiniciar. */
+.labels {
+  display: grid;
+  justify-items: center;
+}
+
+.labels > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--dur-ui) ease,
+    filter var(--dur-ui) ease;
+}
+
+.labels > [aria-hidden="true"] {
+  opacity: 0;
+  filter: blur(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .iconButton,
+  .labels > * {
+    transition: none;
+  }
+}
+
+.textButton {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--n-accent-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.buyNote {
+  margin: var(--s-2) 0 0;
+  color: var(--p-muted);
+}
+
+/* Preguntas frecuentes */
+.faq {
+  max-width: 820px;
+  margin-top: var(--s-6);
+}
+
+.faqItem {
+  border-bottom: 1px solid var(--n-line);
+}
+
+.faqItem summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding-right: var(--s-7);
+  list-style: none;
+  cursor: pointer;
+}
+
+.faqItem summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Signo más dibujado con dos líneas: se vuelve menos al abrir. */
+.faqItem summary::before,
+.faqItem summary::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: var(--s-2);
+  width: 14px;
+  height: 2px;
+  background: var(--p-ink);
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+.faqItem summary::after {
+  transform: rotate(90deg);
+}
+
+.faqItem[open] summary::after {
+  transform: rotate(0deg);
+}
+
+.faqItem p {
+  max-width: 65ch;
+  margin: 0 0 var(--s-5);
+  color: var(--p-muted);
+}
+
+/* Accordion: la respuesta crece en altura junto con el giro del signo. Sin interpolate-size el
+   navegador abre y cierra al instante, como un details nativo. */
+@supports (interpolate-size: allow-keywords) {
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+
+  .faqItem::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size var(--dur-ui) var(--ease-out),
+      opacity var(--dur-ui) var(--ease-out),
+      content-visibility var(--dur-ui) allow-discrete;
+  }
+
+  .faqItem[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faqItem summary::before,
+  .faqItem summary::after,
+  .faqItem::details-content {
+    transition: none;
+  }
+}
+
+/* Encabezado */
+.skip {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  z-index: 10;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-sm);
+  background: var(--p-ink);
+  color: var(--p-bg);
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+.header {
+  border-bottom: 1px solid var(--n-line);
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  min-height: 64px;
+}
+
+.nav {
+  display: flex;
+  gap: var(--s-1);
+  margin-left: auto;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 var(--s-3);
+  border-radius: var(--r-sm);
+  text-decoration: none;
+}
+
+.nav a[aria-current="page"] {
+  background: var(--p-surface);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover {
+    background: var(--p-surface);
+  }
+}
+
+.navMobile {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .headerInner {
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-2);
+    padding-block: var(--s-1);
+  }
+
+  .nav {
+    margin-left: var(--s-1);
+    gap: 0;
+  }
+
+  .nav a:not([data-mobile]) {
+    display: none;
+  }
+
+  .nav a[data-mobile] {
+    padding: 0 var(--s-2);
+    white-space: nowrap;
+  }
+
+  .navDesktop {
+    display: none;
+  }
+
+  .navMobile {
+    display: inline;
+  }
+}
+
+@media (max-width: 520px) {
+  .headerInner {
+    justify-content: space-between;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    padding-top: var(--s-1);
+    border-top: 1px solid var(--n-line);
+    justify-content: space-between;
+  }
+
+  .nav a[data-mobile] {
+    padding: 0 var(--s-1);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+}
+
+/* Pie */
+.footer {
+  padding-block: var(--s-8) calc(var(--s-6) + env(safe-area-inset-bottom, 0px));
+  background: var(--p-surface);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 280px;
+}
+
+.footerGrid {
+  display: grid;
+  gap: var(--s-6);
+}
+
+@media (min-width: 820px) {
+  .footerGrid {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+
+.footerGrid p {
+  margin: 0 0 var(--s-2);
+}
+
+.footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+}
+
+.footerLegal {
+  margin-top: var(--s-6);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--n-line);
+  color: var(--p-muted);
+}
+
+.footerLegal p {
+  margin: 0 0 var(--s-1);
+}

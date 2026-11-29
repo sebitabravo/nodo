@@ -1,0 +1,133 @@
+/* Páginas de lectura: guías y textos legales. Una columna legible, sin cajas decorativas ni slop. */
+.article {
+  max-width: 760px;
+  padding-block: var(--s-4) var(--s-9);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  margin: var(--s-3) 0 0;
+  color: var(--p-muted);
+}
+
+.lead {
+  margin: var(--s-5) 0 0;
+  color: var(--p-muted);
+}
+
+.block {
+  margin-top: var(--s-7);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--n-line);
+}
+
+.block h2 {
+  margin: 0 0 var(--s-3);
+}
+
+.block p {
+  margin: 0 0 var(--s-3);
+  color: var(--p-ink);
+  max-width: 65ch;
+}
+
+.block ul,
+.block ol {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0;
+  padding-left: var(--s-5);
+  max-width: 65ch;
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border: 1px dashed var(--n-field-line);
+  border-radius: var(--r-md);
+  color: var(--p-muted);
+}
+
+.note p {
+  margin: 0;
+  color: var(--p-muted);
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts {
+  display: grid;
+  gap: var(--s-3);
+  margin: var(--s-4) 0 0;
+}
+
+.facts div {
+  display: grid;
+  gap: var(--s-1) var(--s-4);
+  padding-block: var(--s-2);
+  border-bottom: 1px solid var(--n-line);
+}
+
+@media (min-width: 640px) {
+  .facts div {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
+.facts dt {
+  font-weight: 600;
+}
+
+.facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  color: var(--p-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+  margin-top: var(--s-6);
+}
+
+.pendingList {
+  display: grid;
+  gap: var(--s-3);
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pendingList li {
+  display: grid;
+  gap: var(--s-1);
+  padding-block: var(--s-3);
+  border-bottom: 1px solid var(--n-line);
+}
+
+.pendingHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+}

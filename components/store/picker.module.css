@@ -1,0 +1,201 @@
+/* Selector «¿funciona con mi Mac?» sobre el Combobox de base-ui. */
+.picker {
+  max-width: 520px;
+  margin-top: var(--s-5);
+  padding: var(--s-4);
+  border: 1px solid var(--n-line);
+  border-radius: var(--r-md);
+}
+
+.label {
+  display: block;
+  margin-bottom: var(--s-2);
+}
+
+.inputGroup {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  border: 1px solid var(--n-field-line);
+  border-radius: var(--r-sm);
+  background: var(--n-paper);
+}
+
+.inputGroup:focus-within {
+  outline: 2px solid var(--n-accent-text);
+  outline-offset: 2px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 var(--s-3);
+  border: 0;
+  background: transparent;
+  color: var(--p-ink);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--p-muted);
+}
+
+/* El popup nace desde el campo (origen del anclaje) y sale más rápido de lo que entra. */
+.positioner {
+  z-index: 20;
+  outline: none;
+}
+
+.popup {
+  width: var(--anchor-width);
+  max-width: var(--available-width);
+  overflow: hidden;
+  border: 1px solid var(--n-field-line);
+  border-radius: var(--r-md);
+  background: var(--n-paper);
+  box-shadow: 0 12px 32px rgba(10, 10, 10, 0.12);
+  transform-origin: var(--transform-origin);
+  transition:
+    transform var(--dur-ui) var(--ease-out),
+    opacity var(--dur-ui) var(--ease-out);
+}
+
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.popup[data-ending-style] {
+  transition-duration: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup {
+    transition: none;
+  }
+}
+
+.list {
+  max-height: min(22rem, var(--available-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-1) 0;
+  outline: none;
+}
+
+.list[data-empty] {
+  padding: 0;
+}
+
+.group + .group {
+  border-top: 1px solid var(--n-line);
+}
+
+.groupLabel {
+  padding: var(--s-3) var(--s-3) var(--s-1);
+  color: var(--p-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 44px;
+  padding: var(--s-2) var(--s-3);
+  cursor: default;
+  user-select: none;
+}
+
+/* El resaltado sigue al teclado y al puntero sin animarse: se recorre decenas de veces. */
+.item[data-highlighted] {
+  background: var(--p-surface);
+}
+
+.item[data-selected] {
+  font-weight: 600;
+}
+
+.chip {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--label-tracking);
+}
+
+.empty {
+  padding: var(--s-4) var(--s-3);
+  color: var(--p-muted);
+}
+
+.empty:empty {
+  display: none;
+}
+
+.prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  margin: var(--s-3) 0 0;
+}
+
+.result {
+  margin-top: var(--s-4);
+}
+
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  margin: 0;
+}
+
+.fields {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+}
+
+.fields div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+.fields dt {
+  color: var(--p-muted);
+}
+
+.fields dd {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .fields div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  margin: var(--s-3) 0;
+  color: var(--p-muted);
+}
+
+.skeleton {
+  background: var(--p-surface);
+}

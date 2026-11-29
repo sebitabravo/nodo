@@ -1,0 +1,96 @@
+/* Base del sitio. Las superficies del navegador también llevan la paleta de NODO. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-color: var(--p-muted) var(--p-surface);
+  scroll-behavior: smooth;
+  /* Sin el destello gris del navegador al tocar: cada control trae su propio :active. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* El click sale al tiro, sin esperar un posible doble toque de zoom. */
+a,
+button,
+summary,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+}
+
+/* Mínimo 16px en controles de entrada para evitar el zoom automático de iOS Safari al enfocar. */
+input,
+select,
+textarea {
+  font-size: 1rem;
+}
+
+/* Mantener presionado un control no selecciona su texto; el contenido sigue seleccionable. */
+button,
+summary {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Los links y las preguntas se atenúan al tocarlos, como un control nativo. */
+a:active,
+summary:active {
+  opacity: 0.6;
+}
+
+body {
+  margin: 0;
+  background: var(--p-bg);
+  color: var(--p-ink);
+  font-family: var(--font-text);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  accent-color: var(--p-accent);
+  caret-color: var(--p-accent);
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--n-accent-text);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--n-spec-bg);
+  color: var(--p-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  header,
+  footer,
+  .noPrint {
+    display: none !important;
+  }
+}

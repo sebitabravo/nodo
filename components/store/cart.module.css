@@ -1,0 +1,294 @@
+/* Carro: drawer lateral en escritorio, hoja inferior en móvil (Drawer de base-ui). */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--tap-min);
+  margin-left: auto;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--n-line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--p-ink);
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-ui) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover {
+    background: var(--p-surface);
+  }
+}
+
+.trigger:active {
+  transform: scale(0.97);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.countNum {
+  display: inline-block;
+}
+
+.grabber {
+  width: 36px;
+  height: 4px;
+  margin: var(--s-2) auto 0;
+  border-radius: 999px;
+  background: var(--n-field-line);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(10, 10, 10, 0.32);
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--dur-drawer-in) var(--ease-drawer);
+}
+
+.backdrop[data-starting-style],
+.backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+/* El velo sigue al dedo 1:1 mientras se arrastra el carro. */
+.backdrop[data-swiping] {
+  transition-duration: 0ms;
+}
+
+.viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 31;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.viewport[data-side="bottom"] {
+  align-items: flex-end;
+}
+
+.popup {
+  width: min(420px, 100vw);
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--p-bg);
+  color: var(--p-ink);
+  box-shadow: -12px 0 32px rgba(10, 10, 10, 0.12);
+  outline: none;
+  transform: translateX(var(--drawer-swipe-movement-x, 0px));
+  transition: transform var(--dur-drawer-in) var(--ease-drawer);
+  will-change: transform;
+}
+
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  transform: translateX(100%);
+}
+
+.popup[data-swiping] {
+  transition-duration: 0ms;
+}
+
+/* Momentum del swipe to dismiss: base-ui entrega --drawer-swipe-strength (0.1 a 1) según la velocidad
+   al soltar, así un flick fuerte termina antes. Cerrar con el botón o Escape deja el valor en 1.
+   La variable solo llega al panel (en el velo base-ui la fija en 1), así que el velo usa el tiempo completo.
+   Al soltar conviven data-swiping y data-ending-style: la regla compuesta le gana al 0ms del arrastre. */
+.popup[data-ending-style],
+.popup[data-ending-style][data-swiping] {
+  transition-duration: calc(var(--drawer-swipe-strength, 1) * var(--dur-drawer-out));
+}
+
+.backdrop[data-ending-style],
+.backdrop[data-ending-style][data-swiping] {
+  transition-duration: var(--dur-drawer-out);
+}
+
+.viewport[data-side="bottom"] .popup {
+  width: 100%;
+  height: auto;
+  max-height: 88dvh;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  box-shadow: 0 -12px 32px rgba(10, 10, 10, 0.12);
+  transform: translateY(var(--drawer-swipe-movement-y, 0px));
+}
+
+.viewport[data-side="bottom"] .popup[data-starting-style],
+.viewport[data-side="bottom"] .popup[data-ending-style] {
+  transform: translateY(100%);
+}
+
+/* Movimiento reducido: el carro aparece y se va en su estado final. Arrastrarlo sigue al dedo. */
+@media (prefers-reduced-motion: reduce) {
+  .trigger,
+  .backdrop,
+  .popup,
+  .stepButton {
+    transition: none;
+  }
+}
+
+/* La hoja inferior deja libre el indicador de inicio; el panel lateral, el notch en horizontal.
+   contain: layout style aísla los descendientes de las variables CSS de arrastre de base-ui. */
+.content {
+  contain: layout style;
+  padding: var(--s-5);
+  padding-right: calc(var(--s-5) + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(var(--s-5) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Con el carro abierto, arrastrarlo hacia abajo no dispara el pull-to-refresh de la página. */
+:global(html):has(.popup) {
+  overscroll-behavior: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+
+.summary {
+  margin: var(--s-1) 0 0;
+  color: var(--p-muted);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  margin-top: var(--s-4);
+}
+
+.empty p {
+  margin: 0 0 var(--s-2);
+  color: var(--p-muted);
+}
+
+.lines {
+  margin: var(--s-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: var(--s-3);
+  align-items: start;
+  padding-block: var(--s-4);
+  border-top: 1px solid var(--n-line);
+}
+
+.thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-sm);
+  background: var(--n-paper);
+  object-fit: contain;
+}
+
+.thumbTile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--n-line);
+  border-radius: var(--r-sm);
+  background: var(--n-paper);
+  color: var(--p-muted);
+}
+
+.lineBody {
+  min-width: 0;
+}
+
+.lineBody p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.unit {
+  color: var(--p-muted);
+}
+
+.lineActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  margin-top: var(--s-2);
+}
+
+.lineTotal {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--n-field-line);
+  border-radius: var(--r-sm);
+  background: var(--n-paper);
+}
+
+.stepButton {
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border: 0;
+  background: transparent;
+  color: var(--p-ink);
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.stepButton:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.stepButton:disabled {
+  color: var(--p-muted);
+  cursor: not-allowed;
+}
+
+.stepInput {
+  width: 3ch;
+  height: var(--tap-min);
+  border: 0;
+  background: transparent;
+  color: var(--p-ink);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.stepInput:focus-visible {
+  outline: 2px solid var(--n-accent-text);
+  outline-offset: -2px;
+}
+
+.checkout {
+  width: 100%;
+  margin-top: var(--s-5);
+  text-decoration: none;
+}
+
+.note {
+  margin: var(--s-2) 0 0;
+  color: var(--p-muted);
+}
