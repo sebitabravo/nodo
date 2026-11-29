@@ -415,6 +415,8 @@ export default function CheckoutFlow({ paymentEnvironment }: { paymentEnvironmen
                     type="email"
                     inputMode="email"
                     autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
                     enterKeyHint="next"
                     {...bind("email")}
                   />

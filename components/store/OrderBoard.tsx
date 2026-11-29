@@ -513,7 +513,7 @@ export default function OrderBoard({ manage, embedded = false }: { manage: boole
                       onClick={() => dispatchToSupplier(order.id)}
                     >
                       {dispatchingId === order.id
-                        ? "Enviando OC..."
+                        ? "Enviando OC…"
                         : order.supplierStatus === "sent"
                           ? "Reenviar OC al proveedor"
                           : "Enviar OC al proveedor"}

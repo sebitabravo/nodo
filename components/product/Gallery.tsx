@@ -33,7 +33,7 @@ export default function Gallery({ images }: { images: readonly GalleryImage[] })
             aria-pressed={i === active}
             onClick={() => setActive(i)}
           >
-            <img className={store.photo} src={img.src} alt="" referrerPolicy="no-referrer" loading="lazy" />
+            <img className={store.photo} src={img.src} alt="" width={160} height={160} referrerPolicy="no-referrer" loading="lazy" />
           </button>
         ))}
       </div>

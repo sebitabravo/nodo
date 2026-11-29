@@ -116,6 +116,10 @@ export default function AdminSupplierPanel() {
             Correo de órdenes del proveedor
             <input
               type="email"
+              inputMode="email"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
               value={config.supplierEmail}
               onChange={(e) => setConfig((c) => ({ ...c, supplierEmail: e.target.value }))}
               placeholder="pedidos@proveedor.cl"
@@ -127,6 +131,10 @@ export default function AdminSupplierPanel() {
             Webhook HTTPS (n8n / API proveedor)
             <input
               type="url"
+              inputMode="url"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
               value={config.supplierWebhookUrl}
               onChange={(e) => setConfig((c) => ({ ...c, supplierWebhookUrl: e.target.value }))}
               placeholder="https://n8n.tudominio.cl/webhook/nodo"
@@ -162,8 +170,8 @@ export default function AdminSupplierPanel() {
         )}
 
         <div>
-          <button type="submit" className={`${store.button} button-md`} disabled={saving}>
-            {saving ? "Guardando..." : "Guardar configuración de proveedor"}
+          <button type="submit" className={`${store.button} button-md`} disabled={saving} aria-busy={saving}>
+            {saving ? "Guardando…" : "Guardar configuración de proveedor"}
           </button>
         </div>
       </form>

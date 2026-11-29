@@ -99,6 +99,8 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
               type="email"
               inputMode="email"
               autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
               enterKeyHint="next"
               value={email}
               onChange={(e) => setEmail(e.target.value)}

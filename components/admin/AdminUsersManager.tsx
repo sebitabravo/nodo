@@ -107,6 +107,9 @@ export default function AdminUsersManager() {
             <input
               type="email"
               inputMode="email"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="diego@nodo.cl"
@@ -117,6 +120,7 @@ export default function AdminUsersManager() {
             <span className="body-4">Contraseña inicial</span>
             <input
               type="password"
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Mínimo 8 caracteres"

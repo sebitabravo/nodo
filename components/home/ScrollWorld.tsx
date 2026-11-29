@@ -254,6 +254,8 @@ export default function ScrollWorld() {
               <img
                 src={stop.poster}
                 alt=""
+                width={1280}
+                height={714}
                 className={styles.frameImg}
                 style={{ objectPosition: `${stop.focus}% 50%` }}
                 loading={i === 0 ? "eager" : "lazy"}
