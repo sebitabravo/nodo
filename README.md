@@ -66,3 +66,7 @@ Consulta [docs/deploy-vercel-neon.md](docs/deploy-vercel-neon.md) y `.env.exampl
 - `db/schema.sql`: esquema SQL para Neon Postgres.
 - `styles/`: tokens de diseño (`tokens.css`) y escala tipográfica (`text.css`).
 - `public/`: imágenes WebP optimizadas y clips MP4 del recorrido inicial.
+
+## Licencia
+
+El código se publica bajo licencia [MIT](LICENSE). Las marcas y las imágenes y videos de productos en `public/` pertenecen a sus dueños y no están cubiertos por ella.
