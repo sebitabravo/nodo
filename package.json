@@ -1,6 +1,7 @@
 {
   "name": "nodo",
   "private": true,
+  "license": "MIT",
   "version": "0.0.0",
   "type": "module",
   "description": "NODO: tienda online chilena de accesorios para Mac con compatibilidad verificada.",
