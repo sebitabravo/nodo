@@ -1,7 +1,5 @@
 # NODO
 
-![Un escritorio con un portátil, un soporte y un concentrador USB frente a la cordillera.](public/compatibilidad.webp)
-
 **¿Funciona este accesorio con mi Mac?** NODO cruza cada producto con una matriz de modelos y
 chips para que puedas comprobar los puertos, la carga y el video antes de comprar.
 
