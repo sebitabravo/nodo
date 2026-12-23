@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import styles from "./compat.module.css";
 import store from "@/components/store/store.module.css";
@@ -27,14 +28,23 @@ export default function CompatPage() {
       </nav>
 
       <section className={styles.intro} aria-labelledby="compat-title">
-        <h1 id="compat-title" className="heading-2">
-          ¿Funciona con mi Mac?
-        </h1>
-        <p className={`${styles.lead} body-3`}>
-          Elige tu modelo y chip: te decimos si el {PRODUCT.title} funciona, con qué límites y de dónde sale cada dato.
-          Un dato sin prueba ni fuente no entra.
-        </p>
-        <MacPicker id="compat-mac" detail="full" cta="primary" />
+        <div>
+          <h1 id="compat-title" className="heading-2">
+            ¿Funciona con mi Mac?
+          </h1>
+          <p className={`${styles.lead} body-3`}>
+            Elige el modelo y el chip de tu Mac para comprobar qué puertos, video y carga admite el {PRODUCT.title}.
+          </p>
+          <MacPicker id="compat-mac" detail="full" cta="primary" />
+        </div>
+        <Image
+          className={styles.desk}
+          src="/compatibilidad.webp"
+          width={1200}
+          height={350}
+          sizes="(max-width: 820px) 100vw, (max-width: 1440px) 50vw, 720px"
+          alt=""
+        />
       </section>
 
       <SetupConfigurator />
