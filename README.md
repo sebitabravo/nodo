@@ -1,8 +1,14 @@
 # NODO
 
-E-commerce de accesorios de escritorio para Mac en Chile, construido con **Next.js 16 (App Router)**, **TypeScript**, **Neon Postgres** (modo dual con respaldo local para desarrollo/demo), pasarela de pagos **Flow.cl API v1** y despacho automatizado de **dropshipping nacional**.
+![Un escritorio con un portátil, un soporte y un concentrador USB frente a la cordillera.](public/compatibilidad.webp)
 
-**Demo en vivo:** [nodo-rho-eosin.vercel.app](https://nodo-rho-eosin.vercel.app)
+**¿Funciona este accesorio con mi Mac?** NODO cruza cada producto con una matriz de modelos y
+chips para que puedas comprobar los puertos, la carga y el video antes de comprar.
+
+[Ver la tienda](https://nodo-rho-eosin.vercel.app/) · [Comprobar compatibilidad](https://nodo-rho-eosin.vercel.app/compatibilidad) · [Ejecutar en local](#ejecución-local)
+
+Tienda chilena desarrollada con Next.js, TypeScript y PostgreSQL. Incluye catálogo, carrito,
+pagos con Flow.cl y gestión de pedidos. El modo local permite probar el recorrido sin credenciales externas.
 
 ## Video de presentación (16:9 · 60 s)
 
