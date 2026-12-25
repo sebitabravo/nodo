@@ -760,8 +760,6 @@
   background: var(--p-inv-bg);
   color: var(--p-inv-ink);
   border-top: 1px solid var(--n-line);
-  content-visibility: auto;
-  contain-intrinsic-size: auto 280px;
 }
 
 .footerGrid {
